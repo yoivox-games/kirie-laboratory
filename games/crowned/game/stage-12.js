@@ -5,6 +5,32 @@ const colors=[teal,pink,pink,teal], awards=['#ffe194','#60fff7','#f6afff','#ff73
 const bound=x=>min(1,max(0,x)),frac=x=>x-floor(x),random=n=>frac(sin(n*134.819+58.41)*17932.55);
 const tint=(s,k)=>s.slice(0,7)+round(bound(k)*255).toString(16).padStart(2,'0');
 const timeText=t=>String(floor(t/60)).padStart(2,'0')+':'+String(floor(t%60)).padStart(2,'0');
+// Each expression has its own head position inside the original cel.
+// Measure the face itself rather than using the musician's foot anchor.
+// Order: neutral, smile, soft, focus, surprise, frown. Values: cx, cy, span.
+const expressions=['neutral','smile','soft','focus','surprise','frown'];
+const storyHeads={
+ felix:[[181,199,283],[184,188,276],[184,184,282],[194,215,282],[171,195,282],[159,201,280]],
+ jin:[[224,127,224],[216,136,210],[214,126,224],[215,125,224],[231,124,224],[212,130,224]],
+ ritsu:[[218,107,205],[199,115,179],[201,106,205],[210,127,215],[216,115,210],[185,116,210]],
+ noel:[[220,118,203],[176,123,190],[216,120,203],[215,118,203],[216,120,207],[215,118,203]],
+ elio:[[162,132,222],[220,124,190],[154,133,222],[146,139,224],[145,134,226],[137,132,223]],
+ 'elio-private':[[172,119,218],[210,117,192],[152,117,213],[148,128,219],[151,115,209],[146,117,212]]
+};
+function drawStoryIcon(c,images,key,size=260){
+ const n=expressions.indexOf(key),felix=images.id==='felix';
+ if(n<0||!storyHeads[images.id])return;
+ const seq=['idle','success','idle','play','miss','miss'][n];
+ const move=images.motion.animations[seq];
+ const f=(n===1&&images.motion.storySmile)||move.frames[(felix?[0,4,3,2,2,3]:[0,3,1,2,1,2])[n]];
+ const source=images.sheets[f.sheet||move.image];
+ const [cx,cy,span]=storyHeads[images.id][n],scale=size/span;
+ const left=cx-span/2,top=cy-span/2;
+ // Preserve the centre if a crop needs transparent space above the hair.
+ // A negative source coordinate would sample the preceding atlas row.
+ const x=max(0,left),y=max(0,top),w=min(f.w,left+span)-x,h=min(f.h,top+span)-y;
+ c.drawImage(source,f.x+x,f.y+y,w,h,(x-left)*scale,(y-top)*scale,w*scale,h*scale);
+}
 function frameNo(anim,t){
  let ms=Math.max(0,t)%anim.durationMs;
  for(const [k,f] of anim.frames.entries()){ms-=f.durationMs;if(ms<0)return k}

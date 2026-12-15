@@ -419,18 +419,11 @@ function expression(p){
  const cell=$('#portraitCue');
  cell.hidden=!p.expression||!artists[p.speaker];
  if(cell.hidden)return;
- const key=p.expression,first=images.id==='felix';
- const variants={neutral:['idle',0],smile:['success',3],soft:['idle',1],focus:['play',2],surprise:['miss',1],frown:['miss',2]};
- const felix={neutral:['idle',0],smile:['success',4],soft:['idle',3],focus:['play',2],surprise:['miss',2],frown:['miss',3]};
- const [seq,n]=(first?felix:variants)[key];
- const move=images.motion.animations[seq],frame=seq==='success'&&images.motion.storySmile||move.frames[n];
- const sheet=images.sheets[frame.sheet||move.image],ctx=cell.getContext('2d');
- ctx.clearRect(0,0,260,260);
+ const ctx=cell.getContext('2d');
+ ctx.clearRect(0,0,cell.width,cell.height);
  artReady.then(ready=>{
   if(!ready||storyRun?.pages[storyRun.index]!==p||cell.hidden)return;
-  const w=first?291:224;
-  const x=first?188:frame.ax+(images.id.startsWith('elio')?-63:0);
-  ctx.drawImage(sheet,frame.x+Math.max(0,x-w/2),frame.y+(first?33:0),w,w,0,0,260,260);
+  drawStoryIcon(ctx,images,p.expression,cell.width);
  });
 }
 // Keep the music screen's hero and the actor sprites independent. Page cues

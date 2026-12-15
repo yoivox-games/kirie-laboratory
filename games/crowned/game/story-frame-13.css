@@ -1,0 +1,23 @@
+/* The text panel starts at 625 on a 900-unit stage. Use stage height for
+   the portrait scale so extra landscape width never pushes a face down. */
+#app[data-screen=story][data-narrator=face] #hero {
+  --story-width: 790rem;
+  --story-top: 0rem;
+  inset: 0 auto 0 73%;
+  width: var(--story-width);
+  transform: translateX(-50%);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 84%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 24%, #000 84%, transparent);
+}
+#app[data-screen=story][data-narrator=face][data-look=jin] #hero { --story-width: 782rem; }
+#app[data-screen=story][data-narrator=face][data-look=ritsu] #hero { --story-width: 670rem; --story-top: -78rem; }
+#app[data-screen=story][data-narrator=face][data-look=noel] #hero { --story-width: 745rem; --story-top: -16rem; }
+#app[data-screen=story][data-narrator=face][data-look=elio] #hero { --story-width: 716rem; }
+#app[data-screen=story][data-narrator=face][data-look=elio-private] #hero { --story-width: 672rem; --story-top: -18rem; }
+#app[data-screen=story][data-narrator=face] #hero #heroImg {
+  inset: var(--story-top) auto auto 0;
+  width: 100%;
+  height: auto;
+  animation: none;
+}
