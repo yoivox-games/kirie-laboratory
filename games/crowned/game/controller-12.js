@@ -227,6 +227,7 @@ function select(look,trackId){
  hero.src=gala?special.cards[look].src:a.hero;
  const toLoad=[hero];
  for(const [file,url] of Object.entries(a.sheets)){
+  if(file===a.motion.phraseSheet&&typeof Path2D==='function')continue;
   const image=new Image();image.src=url;sheets[file]=image;toLoad.push(image)
  }
  Object.assign(images,{id:look,motion:a.motion,sheets,hero,label:titleOf(look).replace(' 裏',' / ALT'),color:r.id==='felix'?'#37efff':look==='elio-private'?'#2decc4':r.id==='elio'?'#5fffc2':r.accent,

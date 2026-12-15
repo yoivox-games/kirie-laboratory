@@ -24,7 +24,26 @@ function installMotion(data){
   for(const file of sheets)artist.sheets[file]=dir+file;
   // Original story cutouts sample specific expressions. Their indices must not
   // change when the timing of a gallery action changes.
-  cfg.storySmile={...tracks.success.frames[3],sheet:tracks.success.image};
+  cfg.storyFaces=[['idle',0],['success',3],['idle',1],['play',2],['miss',1],['miss',2]]
+   .map(([key,i])=>({...tracks[key].frames[i],sheet:tracks[key].image}));
+  cfg.instrumentSheet=tracks.idle.image;
+  cfg.phraseSheet=prefix+'phrases.webp';
+  artist.sheets[cfg.phraseSheet]=dir+cfg.phraseSheet;
+  // Full cels are only downloaded by devices without a live instrument rig.
+  // Each pair of rows in the sheet contains one eight-frame animation.
+  for(const [row,key] of ['idle','play','fever','miss'].entries()){
+   const a=tracks[key],durationMs=a.durationMs;
+   const timing=key==='idle'?[.103,.117,.138,.144,.142,.052,.115,.189]:
+    key==='miss'?[.06,.09,.10,.17,.18,.16,.14,.10]:Array(8).fill(.125);
+   let fraction=0,at=0;
+   const frames=timing.map((hold,n)=>{
+    fraction+=hold;
+    const next=Math.round(durationMs*fraction),time=next-at;at=next;
+    return {x:(n%4)*320,y:(row*2+(n>>2))*320,w:320,h:320,
+     ax:160,ay:308,unit:406/300,durationMs:time};
+   });
+   tracks[key]={...a,image:cfg.phraseSheet,frames,frameCount:frames.length,durationsMs:frames.map(f=>f.durationMs)};
+  }
   // The contact sheet gives each drawing the same headroom. Lower the top
   // of the silhouette as the knees bend, keeping the heel on the same line.
   const height={4:.978,8:.99,9:.963,20:.948,33:.93,10:.992,11:.974,21:.968,35:.955,15:.993};

@@ -407,7 +407,7 @@ const instruments=(()=>{
   const {id,motion:cfg}=images,q=config[id];
   if(cfg.animations[key]?.dedicated && !clock)return false;
   if(!q||typeof Path2D==='undefined')return false;
-  const img=images.sheets[cfg.animations.idle.image];
+  const img=images.sheets[cfg.instrumentSheet||cfg.animations.idle.image];
   if(!img?.naturalWidth)return false;
   const p=cache.get(img)||build(id,img);
   const s=motion(id,key,t,duration(id,key,cfg.animations[key]),clock);

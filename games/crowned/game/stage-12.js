@@ -18,11 +18,11 @@ const storyHeads={
  'elio-private':[[172,119,218],[210,117,192],[152,117,213],[148,128,219],[151,115,209],[146,117,212]]
 };
 function drawStoryIcon(c,images,key,size=260){
- const n=expressions.indexOf(key),felix=images.id==='felix';
+ const n=expressions.indexOf(key);
  if(n<0||!storyHeads[images.id])return;
  const seq=['idle','success','idle','play','miss','miss'][n];
  const move=images.motion.animations[seq];
- const f=(n===1&&images.motion.storySmile)||move.frames[(felix?[0,4,3,2,2,3]:[0,3,1,2,1,2])[n]];
+ const f=images.motion.storyFaces?.[n]||move.frames[[0,4,3,2,2,3][n]];
  const source=images.sheets[f.sheet||move.image];
  const [cx,cy,span]=storyHeads[images.id][n],scale=size/span;
  const left=cx-span/2,top=cy-span/2;
@@ -45,7 +45,15 @@ function actor(c,images,action,no,x,y,scale){
  c.drawImage(source,a.x,a.y,a.w,a.h,x-ax*scale,y-ay*scale,a.w*scale,a.h*scale);
 }
 function pose(c,imgs,id,t,x,y,h,w=Infinity,clock=null) {
- const cfg=imgs.motion,anim=id==='standby'?cfg.rest:cfg.animations[id];
+ const cfg=imgs.motion;
+ // The compact atlas follows the beat when no native drawing paths are
+ // available. Keep the instrument on screen over combo celebrations.
+ if(clock&&cfg.phraseSheet&&typeof Path2D!=='function'&&['success','play','fever'].includes(id)){
+  const hot=clock.ms>=clock.feverStart&&clock.ms<clock.feverEnd;
+  id=hot?'fever':'play';
+  t=frac(clock.beat/4)*cfg.animations[id].durationMs;
+ }
+ const anim=id==='standby'?cfg.rest:cfg.animations[id];
  const scale=Math.min(h/(cfg.footAnchorPx[1]-(cfg.artist==='FELIX'?52:5)),w/(cfg.artist==='FELIX'?348:416));
  if(id==='standby'||!instruments.draw(c,imgs,id,t,x,y,scale,clock))actor(c,imgs,anim,frameNo(anim,t),x,y,scale);
 }
