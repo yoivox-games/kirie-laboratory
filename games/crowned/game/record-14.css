@@ -1,0 +1,14 @@
+/* Keep the complete square sleeve visible, including the title on the supplied Felix cover. */
+#home .recordSleeve{margin-bottom:31rem}
+#home .recordSleeve img,.musicRow img{display:block;object-position:center}
+#home #jacketOwner{
+ left:50%;right:auto;bottom:-17rem;transform:translateX(-50%);
+ white-space:nowrap;padding:4rem 20rem 5rem;line-height:1.05;font-size:21rem;
+ border:1rem solid var(--sleeve-accent,#ffe1a2);background:#080f23;
+ letter-spacing:2.5rem;color:#fff0ce;box-shadow:0 4rem 13rem #0009
+}
+.musicRow img{box-shadow:0 0 0 1rem var(--sleeve-accent,#d4bb7c)}
+.musicRow[aria-pressed=true]{border-left:5rem solid var(--sleeve-accent,#ffe2a0)}
+.musicRow[data-locked=yes]{opacity:.75;filter:saturate(.65)}
+.musicRow[data-locked=yes] small{font-size:20rem;letter-spacing:0}
+#home .musicRow[aria-pressed=true] small{color:#fff4ca}

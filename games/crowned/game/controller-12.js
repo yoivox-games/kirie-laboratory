@@ -68,11 +68,13 @@ async function listen(auto=false){
  try{
  const buf=await ensureAudio();
  if(token!==previewToken)return;
- const from=Math.max(0,Math.min(buf.duration-13,(DATA.song.cues?.solo||37750)/1000-2.5));
+ const clip=DATA.song.preview;
+ const from=clip?clip[0]/1000:Math.max(0,Math.min(buf.duration-13,(DATA.song.cues?.solo||37750)/1000-2.5));
+ const until=Math.min(buf.duration,clip?clip[1]/1000:from+12.8);
  previewSource=newSource(buf);app.dataset.preview=activeTrack;
- if(auto){previewSource.loop=true;previewSource.loopStart=from;previewSource.loopEnd=Math.min(buf.duration,from+12.8);previewSource.start(0,from)}
- else{previewSource.onended=()=>{stopListen();syncBed()};previewSource.start(0,from,12.8)}
- }catch{stopListen();notice('音源を開けません。ブラウザで開いてください')}
+ if(auto){previewSource.loop=true;previewSource.loopStart=from;previewSource.loopEnd=until;previewSource.start(0,from)}
+ else{previewSource.onended=()=>{stopListen();syncBed()};previewSource.start(0,from,until-from)}
+ }catch{if(token!==previewToken)return;stopListen();notice('音源を開けません。ブラウザで開いてください')}
 }
 function now(){
  if(!playing||!ctx)return freeze;
@@ -245,7 +247,7 @@ function select(look,trackId){
  stage.setAttribute('aria-label',actorTitle()+'と演奏する4レーン');
  $('#swap').hidden=r.id!=='elio';$('#swap').textContent=look==='elio'?'裏のエリオへ':'通常のエリオへ';
  $('.rival').setAttribute('aria-label',actorTitle()+'のプロフィール');
- $('.mini').innerHTML='RIVAL <i></i> '+r.instrument.toUpperCase();
+ $('.mini').innerHTML=(phase==='free'&&returnTo==='home'?'PLAYER':'RIVAL')+' <i></i> '+r.instrument.toUpperCase();
  $('.signature').textContent=atTower()?'August Bell':english[r.id];$('.jname').firstChild.textContent=actorTitle()+' ';
  $('#trackLabel').textContent=marker()+'　◆　'+timeText(DATA.song.duration/1000);
  $('#songName').textContent=track().title;
@@ -254,7 +256,11 @@ function select(look,trackId){
  refresh();
 }
 function scoreKey(){return activeTrack+'_'+settings.level+(track().rival!==who().id?'__'+current.replaceAll('-','_'):'')}
-function bestScore(){return Math.max(track().kind==='challenge'?(progress.routes[track().rival]?.best[settings.level]||0):0,...Object.entries(freeBest).filter(([key])=>key===activeTrack+'_'+settings.level||key.startsWith(activeTrack+'_'+settings.level+'__')).map(([,v])=>v),0)}
+function bestScore(){
+ const t=track(),keys=[activeTrack,t.previousId].filter(Boolean).map(id=>id+'_'+settings.level);
+ const scores=Object.entries(freeBest).filter(([key])=>keys.includes(key.split('__')[0])).map(([,value])=>value);
+ return Math.max(t.kind==='challenge'?(progress.routes[t.rival]?.best[settings.level]||0):0,...scores,0);
+}
 function refresh(){
  $('#playerName').textContent=progress.name;
  for(const b of $$('[data-level]'))b.setAttribute('aria-pressed',String(b.dataset.level===settings.level));
@@ -513,11 +519,11 @@ function customModal(id){
  }else if(id==='songs'){
   const list=scrollList();
   for(const t of Object.values(tracks).filter(t=>t.rival===r.id)){
-   const locked=t.kind==='encore'&&!r.endings.some(seen);
+   const locked=!songOpen(t.id);
    const b=button('','track','secondary trackRow',t.id);
    b.innerHTML='<span>'+(t.kind==='encore'?'ENCORE':t.kind==='extra'?'BONUS':'MAIN')+'</span><strong></strong><small></small>';
    b.querySelector('strong').textContent=t.title;
-   b.querySelector('small').textContent=locked?'結末を読むと開放':timeText(t.song.duration/1000);
+   b.querySelector('small').textContent=locked?unlockHint(t):timeText(t.song.duration/1000);
    b.setAttribute('aria-pressed',String(activeTrack===t.id));b.disabled=locked;list.appendChild(b);
   }
   }else if(id==='memory'){
@@ -1036,35 +1042,40 @@ function showCharacter(){
 }
 function characterPick(id){
  if(!artists[id])return;
- const song=songOpen(activeTrack)?activeTrack:route(artists[id].rival).challengeTrack;
- select(id,song);showCharacter();scenery('city');
+ select(id);showCharacter();scenery('city');
 }
 function confirmCharacter(){
  phase='free';returnTo='home';
- const id=songOpen(activeTrack)?activeTrack:who().challengeTrack;
- select(current,id);view('home');renderSongBrowser();queuePreview();
+ select(current,who().challengeTrack);view('home');renderSongBrowser();queuePreview();
 }
 function sortedSongs(){
  const order={challenge:0,extra:1,encore:2,tower:3};
- return allSongs().sort((a,b)=>order[a.kind]-order[b.kind]||catalog.rivalOrder.indexOf(a.rival)-catalog.rivalOrder.indexOf(b.rival));
+ const lead=who().id;
+ return allSongs().sort((a,b)=>Number(b.rival===lead)-Number(a.rival===lead)||
+  order[a.kind]-order[b.kind]||catalog.rivalOrder.indexOf(a.rival)-catalog.rivalOrder.indexOf(b.rival));
 }
 function renderSongBrowser(){
  const wheel=$('#musicWheel');wheel.replaceChildren();
  for(const t of sortedSongs()){
   const available=songOpen(t.id),b=button('','browseTrack','musicRow',t.id),img=document.createElement('img'),text=document.createElement('span'),title=document.createElement('strong'),meta=document.createElement('small');
+  const owner=t.id==='clocktower'?guest:route(t.rival);
+  b.style.setProperty('--sleeve-accent',owner.accent);
   img.src=t.jacket;img.alt='';title.textContent=t.title;
   meta.textContent=available?(t.id==='clocktower'?'AUGUST':route(t.rival).display)+'  /  '+(t.kind==='challenge'?'MAIN':t.kind.toUpperCase())+'  /  '+t.song.tempo+' BPM':unlockHint(t);
   text.append(title,meta);b.append(img,text);b.disabled=!available;
   b.dataset.locked=available?'no':'yes';b.setAttribute('aria-pressed',String(activeTrack===t.id));
-  b.setAttribute('aria-label',t.title+(available?'':'、未解放。'+unlockHint(t)));wheel.appendChild(b);
+  b.setAttribute('aria-label',owner.name+'、'+t.title+(available?'':'、未解放。'+unlockHint(t)));wheel.appendChild(b);
  }
  $('#unlockCount').textContent=allSongs().filter(t=>songOpen(t.id)).length+' / '+allSongs().length;
  refreshFreeArt();
+ $$('#musicWheel button').find(b=>b.dataset.value===activeTrack)?.scrollIntoView?.({block:'nearest'});
 }
 function refreshFreeArt(){
  const t=track();if(!t)return;
- $('#jacketArt').src=t.jacket;$('#jacketArt').alt=t.title+' のジャケット';
- $('#jacketOwner').textContent=t.id==='clocktower'?'AUGUST / SECRET':route(t.rival).display+' / '+(t.kind==='challenge'?'MAIN':t.kind.toUpperCase());
+ const owner=t.id==='clocktower'?guest:route(t.rival);
+ $('#jacketArt').src=t.jacket;$('#jacketArt').alt=owner.name+'「'+t.title+'」のジャケット';
+ $('#jacketOwner').style.setProperty('--sleeve-accent',owner.accent);
+ $('#jacketOwner').textContent=owner.display+' / '+owner.instrument.toUpperCase();
  $('#tempo').textContent=t.song.tempo+' BPM';
  for(const b of $$('#musicWheel button'))b.setAttribute('aria-pressed',String(b.dataset.value===activeTrack));
 }
