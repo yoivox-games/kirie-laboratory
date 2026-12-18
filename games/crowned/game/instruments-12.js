@@ -149,10 +149,13 @@ const instruments=(()=>{
   const {beat,drive,heat,miss,flourish}=s;
   for(const {side,arm,fist} of p.arms){
    const left=side===1;
-   const phase=beat+(left?0:.5);
-   // Strike exactly at the beat, fast spring-back followed by a slower return.
-   const d=wrap(phase),rise=d<.54?smooth(d/.54):smooth((1-d)/.46);
-   const lift=(rise*(1+.18*heat)*drive+.4*flourish)*(1-.6*miss);
+   // Two-handed fill before the downbeat. Both speeds meet at the bar line.
+   const bar=wrap(beat/4)*4, roll=band(bar,2.45,4,.34,.16)*(.26+.74*heat);
+   const rebound=d=>d<.54?smooth(d/.54):smooth((1-d)/.46);
+   const d=wrap(beat+(left?0:.5)),fast=wrap(beat*2+(left?0:.5));
+   const rise=rebound(d)*(1-roll)+rebound(fast)*roll;
+   const accent=left?band(bar,2.94,3.98,.38,.27):band(bar,.10,1.18,.4,.42);
+   const lift=(rise*(.92+.15*heat+.22*accent)*drive+.4*flourish)*(1-.6*miss);
    const elbow=left?176:269,wrist=left?169:276;
    const a=side*(.28*lift-.08*drive);
    const [dx,dy]=turn(c,arm,elbow,218,side*lift*2,-9*lift,a,wrist,251);
@@ -187,7 +190,10 @@ const instruments=(()=>{
  function cello(c,p,s){
   const {beat,drive,heat,flourish,miss}=s;
   // Position the stroke on the strings, extending the arm before the wrist turns.
-  const pulse=beat*PI, swing=cos(pulse-.14*sin(2*pulse));
+  // A full bow takes two beats. Return in shorter strokes in the fast section.
+  const pulse=beat*PI/2, long=cos(pulse-.19*sin(2*pulse));
+  const short=cos(2*pulse-.12*sin(4*pulse));
+  const swing=long+(short-long)*(.09+.85*heat);
   const out=(.51+.48*swing)*drive*(1+.13*heat);
   const dx=-44*out-6*flourish,dy=-13*out-7*flourish+2*miss;
   const angle=.13*out+.031*drive*sin(pulse)+.084*flourish;
@@ -316,13 +322,18 @@ const instruments=(()=>{
   // Left hand carries the downbeat, right hand answers and adds a grace note.
   // Faster attack, longer release. Horizontal travel also follows the slope of the keys.
   const stroke=t=>{const x=t-.28*(1-cos(t));return (1-cos(x))/2};
-  const near=stroke(phase),far=stroke(phase+PI+.28*sin(span));
+  // Formal: even articulation and a clipped grace note. Private: one hand
+  // lingers while the other enters late and sweeps back to the low keys.
+  const delay=alt?.71+.5*sin(span-.36):0;
+  const near=stroke(phase-delay);
+  const far=alt?stroke(phase+PI+.74*cos(span)):stroke(phase+PI+.16*sin(span));
+  const grace=(alt?.16:.29)*stroke(phase*2)*heat;
   const rest=1-drive, lift=rest*3+flourish*2+miss*2;
   const l=(7+2*heat)*near*drive+lift;
-  const r=(6+2*heat)*(far+.27*stroke(phase*2)*heat)*drive+lift+flourish*3;
-  const stride=drive*(alt?1.1:1);
+  const r=(6+2*heat)*(far+grace)*drive+lift+flourish*3;
+  const stride=drive*(alt?1.24:.88);
   const left=(sin(span-.45)*5+sin(2*span)*1.6)*stride;
-  const right=(cos(span+.95)*5+sin(2*span+.4)*1.5)*stride;
+  const right=(cos(span+(alt?-.39:.95))*5+sin(2*span+.4)*1.5)*stride;
   if(alt){
    const a=(.27*right-.51*r)/28;
    const [ex,ey]=turn(c,p.far,199,241,.58*right,-.13*r,a,217,236);
@@ -343,14 +354,16 @@ const instruments=(()=>{
   const {beat,drive,heat,flourish,miss}=s;
   const phase=beat*tau;
   // Small fret changes are held between notes. The arm leads, the hand follows.
-  const fret=[-1,.5,-.35,1,-1],u=wrap(beat/4)*4,k=Math.floor(u);
-  const reach=(fret[k]+(fret[k+1]-fret[k])*smooth((u-k-.5)/.50))*(6.5+heat*1.3)*drive;
+  const fret=[-1,-.82,.38,1,-1],u=wrap(beat/4)*4,k=Math.floor(u);
+  const mute=band(u,1.04,1.94,.14,.20)*(1-heat);
+  const slide=k===3?smooth(u-k):smooth((u-k-.66)/.34);
+  const reach=(fret[k]+(fret[k+1]-fret[k])*slide)*(6.5+heat*1.3)*drive;
   const press=.048*drive*sin(phase-.48);
   turn(c,p.cuff,260,234,reach*.48,-.3*reach,-.008*reach);
   turn(c,p.grip,280,220,reach*.79,-reach*.57,press);
   // Strumming crosses the strings, with a small delayed wrist flick on the upstroke.
   const swing=phase+.24*cos(phase);
-  const stroke=drive*(1+.18*heat)*(.86+.14*cos(phase*.5));
+  const stroke=drive*(1-.70*mute)*(1+.18*heat)*(.86+.14*cos(phase*.5));
   const arm=stroke*sin(swing+.19)-.50*miss-.74*flourish;
   const wrist=stroke*sin(swing-.22)-.55*miss-.74*flourish;
   const [dx,dy]=turn(c,p.sleeve,149,224,2+6.4*arm,3+1.9*arm,.132*arm,173,243);
@@ -366,7 +379,9 @@ const instruments=(()=>{
    beat=clock.beat;
    const soft=band(ms,cues.soft[0],cues.soft[1],390);
    heat=band(ms,feverStart,feverEnd,240);
-   miss=band(ms,reaction,reaction+820,155,210);
+   // The recovery stays on the audio clock and never changes a judgement.
+   const response={jin:510,ritsu:670,noel:820,elio:590,'elio-private':760}[id];
+   miss=band(ms,reaction,reaction+response,id==='noel'?204:102,203);
    flourish=max(band(ms,accent,accent+900,190,245),band(ms,cues.flourish,cues.flourish+1280,220,285)*(1-heat))*(1-miss);
    rest=smooth((ms-cues.finish)/430);
    drive=smooth((ms+400)/450)*(1-rest)*(1-soft*.29*(1-heat))*(1-miss*.70);
@@ -385,18 +400,45 @@ const instruments=(()=>{
     band(u,0,1,.16,.23)*(1-.72*miss)*(action==='full_combo'?1:.76);
    shut=action==='long_idle'?band(u,.24,.68,.07)>.4:band(u,.64,.64+120/len,.012)>.1;
   }
-  if(miss>.29)face=action==='miss'&&(clock?t:wrap(t/len)*len)<220?2:3;
-  else if(flourish>.56)face=4;
+  const v=beat*tau, arc=v/4, strength=drive*(1+.32*heat);
+  const bar=wrap(beat/4)*4;
+  let pitch=0,dx=0,dy=0;
+  // These are rotations about the illustrated neck and small translations
+  // inside its collar. Never move a whole drum kit, endpin or keyboard.
+  if(id==='jin'){
+   const snap=cos(v-.74)*.42+cos(v/2-.54)*.58;
+   pitch=.049*snap*strength-.039*miss-.080*flourish+.023*sin(arc);
+   dy=3.6*snap*strength+2.4*bow-2.5*flourish-2*miss+1.1*sin(arc);
+   dx=2.9*sin(v/2-.3)*strength+2*miss;
+   if(heat>.72&&bar>3.04)face=4;
+  }else if(id==='ritsu'){
+   const check=band(bar,.06,2.84,.6,.32),up=band(bar,2.51,3.98,.4,.31);
+   pitch=(.044*check-.053*up+.012*sin(v))*strength+.016*sin(arc)+.083*miss-.048*flourish;
+   dx=3.1*check*drive-1.2*up-1.9*miss; dy=(2.1*check-2.3*up)*drive+1.5*cos(arc)+2.6*miss;
+   if(check>.68&&heat>.45)face=1;
+  }else if(id==='noel'){
+   pitch=.036*sin(arc-.54)*strength+.016*sin(arc)+.040*miss-.021*flourish;
+   dx=-2.6*sin(arc)*drive; dy=1.9*cos(arc-.22)+1.5*miss-.76*flourish;
+   if(bar>1.28&&bar<2.26&&heat<.4)face=1;
+  }else if(id==='elio'){
+   const cue=cos(v/2-.33),incline=band(bar,1.80,3.59,.68,.32);
+   pitch=.020*cue*strength+.012*sin(arc)+.032*incline+.053*miss-.049*flourish;
+   dx=.93*sin(arc)*drive;dy=1.4*cue*strength+1.3*incline+.71*sin(arc)+1.8*miss;
+  }else{
+   pitch=.073*sin(arc-.35)*strength+.021*cos(v/2)+.026*sin(arc)-.039*miss-.077*flourish;
+   dx=3.2*cos(arc-.28)*drive+1.3*sin(arc);dy=2.3*sin(v/2-.74)*strength+1.55*cos(arc)-1.65*miss;
+   if(heat>.68&&bar<1.02)face=4;
+  }
+  pitch+=.063*bow;dy+=1.9*bow;
+  if(miss>.29){
+   const age=clock?clock.ms-clock.reaction:wrap(t/len)*len;
+   if(id==='jin')face=age<225?2:4;
+   if(id==='ritsu')face=3;
+   if(id==='noel')face=age<200?2:1;
+   if(id==='elio')face=age<313?2:3;
+   if(id==='elio-private')face=age<155?2:4;
+  }else if(flourish>.56)face=id==='noel'?1:4;
   else if(shut)face=1;
-  const alt=id==='elio-private',ritsu=id==='ritsu';
-  const v=beat*tau, strength=drive*(1+.32*heat);
-  // The chin follows a fraction of a beat after each accent.
-  const nod=cos(v-.61)*.31+cos(v*.5-.39)*.69;
-  const breathe=sin(v/4);
-  const pitch=(ritsu?.030:alt?.051:.031)*strength*nod+.012*breathe
-    +.076*bow+.068*miss-.061*flourish;
-  const dy=(1.6*nod+.8*cos(v-.75))*strength+1.23*breathe+2.4*bow-1.4*flourish+miss;
-  const dx=(ritsu?1.1:2)*strength*sin(v/4+.3)+.7*bow;
   return {drive,heat,beat,flourish,miss,face,pitch,dy,dx};
  }
  function duration(id,key,anim){

@@ -12,3 +12,8 @@
 .musicRow[data-locked=yes]{opacity:.75;filter:saturate(.65)}
 .musicRow[data-locked=yes] small{font-size:20rem;letter-spacing:0}
 #home .musicRow[aria-pressed=true] small{color:#fff4ca}
+
+#galleryName[data-action]::after{
+ content:attr(data-action);display:block;margin:9rem auto 0;
+ font:600 25rem/1.25 var(--serif);letter-spacing:.085em;color:#f2f5ff
+}

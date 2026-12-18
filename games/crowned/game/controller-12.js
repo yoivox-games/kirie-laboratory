@@ -269,12 +269,22 @@ function refresh(){
  $('#heroImg').style.animationPlayState=settings.lite?'paused':'running';app.dataset.lite=settings.lite?'yes':'no';
  refreshFreeArt();
 }
+const galleryActions={
+ jin:{select:'スティックで挑発',entrance:'二度のカウント',long_idle:'ブーツで裏拍',game_over:'笑い飛ばして再戦',full_combo:'最後の一打',fever_pose:'両手でフィル',play:'裏拍と連打',miss:'驚いて、笑う'},
+ ritsu:{select:'紫のピック',entrance:'耳で合わせる',long_idle:'もう一度、調弦',game_over:'弦を確かめる',full_combo:'隠しきれない笑み',fever_pose:'高音で顔を上げる',play:'刻みとスライド',clear:'目をそらす'},
+ noel:{select:'静かに、聴いて',entrance:'客席に耳を澄ます',long_idle:'チェロに頬を寄せる',clear:'余韻のあと',full_combo:'小さく笑う',fever_pose:'弦を指ではじく',play:'弓を長く引く',miss:'目を閉じて聴く'},
+ elio:{select:'ペン先が止まる',entrance:'眼鏡を直す',long_idle:'手帳に書き込む',game_over:'予想を読み直す',full_combo:'手帳を閉じて',fever_pose:'予想外の一手',play:'両手で問い、答える',clear:'劇場の一礼'},
+ 'elio-private':{select:'指先で呼ぶ',entrance:'袖をまくる',long_idle:'前髪をかき上げる',game_over:'もう一度、来いよ',full_combo:'こらえきれない笑い',fever_pose:'髪をかき上げて笑う',play:'左手を遅らせる',clear:'笑いをかみ殺す'}
+};
 function gallery(){
  stopListen();hideModal();phase='free';returnTo='gallery';
- select(current,activeTrack);view('gallery');move('play');
+ select(current,activeTrack);view('gallery');move(galleryActions[current]?'select':'play');
 }
 function move(key){
  selectedMotion=key;motionStart=performance.now();
+ const title=galleryActions[current]?.[key]||images.motion.animations[key].label;
+ $('#galleryName').dataset.action=title;
+ $('#galleryViewer canvas').setAttribute('aria-label',actorTitle()+'、'+title);
  // Keep the first cel visible until the new performer's sheets are ready.
  if(images.motion.rest){
   const serial=artSerial;
