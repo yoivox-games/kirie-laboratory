@@ -142,7 +142,7 @@ function createCampaign(catalog, scenes) {
     return catalog.tracks.filter(t=>{
       if(t.status!=='ready')return false;
       const r=needRoute(t.rival);
-      return t.kind==='encore'?r.endings.some(id=>s.readScenes.includes(id)):s.readScenes.includes(r.introduction);
+      return t.kind==='encore'||t.endingUnlock?r.endings.some(id=>s.readScenes.includes(id)):s.readScenes.includes(r.introduction);
     });
   }
   function titles(s,id) {

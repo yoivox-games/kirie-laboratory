@@ -15,6 +15,7 @@ const readPublicScore=fetch('./game/data-1.1.txt').then(async reply=>{
  const score=JSON.parse(block[1]);
  installMotion(score);
  installMusic(score,program14);
+ installFelixStory(score,felixStory19);
  DATA=score;
  return true;
 }).catch(()=>{readyError();return false});

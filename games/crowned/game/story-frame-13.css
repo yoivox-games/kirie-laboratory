@@ -21,3 +21,14 @@
   height: auto;
   animation: none;
 }
+
+/* The Felix CGs keep the whole instrument, hands, gift and cat above the text. */
+#story[data-edition="felix19"].illustrated #eventArt img {
+ height:625rem;
+ object-fit:contain;
+ object-position:center center;
+}
+#story[data-edition="felix19"].illustrated #storyChoices button {
+ font-size:29rem;
+ line-height:1.38;
+}

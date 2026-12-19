@@ -288,7 +288,7 @@ function painter(canvas,images){
    }
  }
  function spectrum(time,run,audio,low){
-   const cues=state(),beatNow=beat(time),hot=run.fever,pulse=1-frac(beatNow),soft=time>=cues.soft[0]&&time<cues.soft[1];
+   const cues=state(),beatNow=beat(time),hot=run.fever&&!images.calmEncore,pulse=1-frac(beatNow),soft=time>=cues.soft[0]&&time<cues.soft[1];
    const part=DATA.song.sections?.reduce((last,step)=>step.at<=time?step:last,DATA.song.sections[0]);
    const hue=hot||images.finale?gold:part?({jin:'#ff644c',ritsu:'#c590ff',felix:teal,noel:'#ccf1ff',elio:'#46fdb2'})[part.source]:images.color;
    const power=soft?.3:hot?1:.66;
@@ -387,7 +387,7 @@ function painter(canvas,images){
    }
  }
  function hud(ms,run){
-   const hot=run.fever;
+   const hot=run.fever&&!images.calmEncore;
    rect(0,0,W,129,vg(0,129,'#030619','#050921fc','#050921f9','#05092100'));
    line(0,101,W,101,hg(0,W,'#c19558b0','#ffde8af0','#c19558b0'),1.6);
    const art=images.hero;
@@ -449,10 +449,11 @@ function painter(canvas,images){
  }
  function play(ms,run,options,audio,countdown){
    c.clearRect(0,0,W,H);pulses=pulses.filter(p=>ms-p.at<460);
-   spectrum(ms,run,audio,options.lite);
-   lanePlane(ms,run.fever);
+   const calm=!!images.calmEncore,low=options.lite||calm;
+   spectrum(ms,run,audio,low);
+   lanePlane(ms,run.fever&&!calm);
    for(let k=0;k<4;k++)pad(k,run);
-   notes(run,ms,options.speed);hits(run,options.lite);judge(ms,run,options.lite);hud(ms,run);
+   notes(run,ms,options.speed);hits(run,low);judge(ms,run,low);hud(ms,run);
    if(countdown>0){
      rect(0,0,W,H,'#01051973');glow(X,423,150,156,'#081435',1);
      text(String(Math.ceil(countdown/500)),X,432,155,book,ivory,2,8);
