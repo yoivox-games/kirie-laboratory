@@ -440,24 +440,35 @@ function expression(p){
  if(cell.hidden)return;
  const ctx=cell.getContext('2d');
  ctx.clearRect(0,0,cell.width,cell.height);
- artReady.then(ready=>{
-  if(!ready||storyRun?.pages[storyRun.index]!==p||cell.hidden)return;
-  drawStoryIcon(ctx,images,p.expression,cell.width);
- });
+ // An unrelated performance cut-in must never block a dialogue expression.
+ const actor=images.id,source=storyIconFrame(images,p.expression)?.source;
+ if(!source){cell.hidden=true;return}
+ const currentLine=()=>storyRun?.pages[storyRun.index]===p&&images.id===actor&&!cell.hidden;
+ const paint=()=>{if(currentLine())drawStoryIcon(ctx,images,p.expression,cell.width)};
+ if(source.complete&&source.naturalWidth)paint();
+ else source.decode().then(paint,()=>{if(currentLine())cell.hidden=true});
 }
 // Keep the music screen's hero and the actor sprites independent. Page cues
 // persist across a choice and its inserted reply, but never across chapters.
 function castPage(state,focus){
  const cast=$('#storyCast'),{pose,pair,look,last}=state;
  const ids=pose==='scenery'||pose==='stage'?[]:pair||(focus?[focus]:[]);
- const key=ids.map(id=>pose==='arcade'?'felix-arcade':appearanceId(id,look)).join(' ');
+ // A solo speaker can change outfit without changing who owns the dialogue.
+ const spriteFor=id=>!pair && DATA.portraits[pose] ? pose :
+  pose==='arcade'?'felix-arcade':appearanceId(id,look);
+ const key=ids.map(spriteFor).join(' ');
  if(state.castKey!==key){
   state.castKey=key;
   cast.replaceChildren();
   for(const id of ids){
-   const sprite=pose==='arcade'?'felix-arcade':appearanceId(id,look);
+   const sprite=spriteFor(id);
    const img=document.createElement('img');
    img.dataset.look=sprite;img.dataset.actor=id;img.alt='';
+   img.onerror=()=>{
+    img.onerror=null;
+    const fallback=appearanceId(id,look);
+    if(sprite!==fallback)img.src=DATA.portraits[fallback];
+   };
    img.src=DATA.portraits[sprite];cast.appendChild(img);
   }
  }
@@ -482,7 +493,8 @@ function page(){
  $('#speaker').textContent=p.choices?'CHOICE':artists[p.speaker]?(p.speakerLabel||scene.speakerLabel||knownName(route(p.speaker))):'CROWNED';
  $('#narrative').textContent=formatLine(p.prompt||p.text);
  updateStoryArt(state,p);
- if(state.art)$('#portraitCue').hidden=true;else expression(p);
+ if(state.art&&scene.storyEdition!==19)$('#portraitCue').hidden=true;
+ else expression(p);
  $('.bookLine').disabled=!!p.choices;
  const menu=$('#storyChoices');menu.replaceChildren();
  for(const c of p.choices||[]){

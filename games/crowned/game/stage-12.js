@@ -17,14 +17,19 @@ const storyHeads={
  elio:[[162,132,222],[220,124,190],[154,133,222],[146,139,224],[145,134,226],[137,132,223]],
  'elio-private':[[172,119,218],[210,117,192],[152,117,213],[148,128,219],[151,115,209],[146,117,212]]
 };
-function drawStoryIcon(c,images,key,size=260){
+function storyIconFrame(images,key){
  const n=expressions.indexOf(key);
  if(n<0||!storyHeads[images.id])return;
  const seq=['idle','success','idle','play','miss','miss'][n];
  const move=images.motion.animations[seq];
  const f=images.motion.storyFaces?.[n]||move.frames[[0,4,3,2,2,3][n]];
  const source=images.sheets[f.sheet||move.image];
- const [cx,cy,span]=storyHeads[images.id][n],scale=size/span;
+ return {source,f,head:storyHeads[images.id][n]};
+}
+function drawStoryIcon(c,images,key,size=260){
+ const frame=storyIconFrame(images,key);
+ if(!frame)return;
+ const {source,f,head:[cx,cy,span]}=frame,scale=size/span;
  const left=cx-span/2,top=cy-span/2;
  // Preserve the centre if a crop needs transparent space above the hair.
  // A negative source coordinate would sample the preceding atlas row.

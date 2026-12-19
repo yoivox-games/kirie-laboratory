@@ -28,7 +28,19 @@
  object-fit:contain;
  object-position:center center;
 }
-#story[data-edition="felix19"].illustrated #storyChoices button {
- font-size:29rem;
- line-height:1.38;
+/* Keep the hair below the title and the face clear of all three choices. */
+#story[data-edition="felix19"] #storyCast img[data-actor="felix"] {
+ top:14.5%;
+ height:110%;
+ left:clamp(67%, 54% + 244rem, 72%);
+}
+#story[data-edition="felix19"].illustrated #storyCast { display:none; }
+#story[data-edition="felix19"].illustrated #portraitCue {
+ top:17rem;
+ width:148rem;
+ height:148rem;
+}
+#story[data-edition="felix19"].illustrated #portraitCue:not([hidden]) ~ #narrative {
+ font-size:31rem;
+ line-height:1.42;
 }
