@@ -591,7 +591,7 @@ const navigation={
  track(id){hideModal();select(current,id)},
  gallery,move,look(id){select(id);move(selectedMotion)},
  festival,visit,duel,finale:id=>duel(id,true),encore,exitScene,
- album:openAlbum,leaveAlbum,inspect:inspectPrint,peek,cleanView,cycle:cyclePrint,closePrint,revisit,
+ album:openAlbum,turnAlbum,leaveAlbum,inspect:inspectPrint,peek,cleanView,cycle:cyclePrint,closePrint,revisit,
  read,recall:id=>read(id,true),advance:()=>advance(),choose:advance,
 
  toggleLevel(){settings.level=settings.level==='easy'?'normal':'easy';save();refresh();festival()},
@@ -607,7 +607,8 @@ const printBy=id=>prints.find(p=>p.id===id);
 const scenePrint=id=>prints.find(p=>p.at[id]);
 const tagOf=p=>route(p.rival).display+'　'+p.group;
 const frameNoText=i=>String(i).padStart(2,'0');
-let albumOrigin='festival',viewer=null;
+const sheetSize=12,sheetCount=Math.ceil(prints.length/sheetSize);
+let albumOrigin='festival',viewer=null,albumPage=0;
 function updateStoryArt(state,page){
  // A choice inserts replies into the running list, never into the original.
  // Keep the choice's illustration through that reply, then resume by source page.
@@ -635,10 +636,28 @@ function updateStoryArt(state,page){
 }
 function openAlbum(){
  albumOrigin=modal==='memory'?'memory':'festival';
+ albumPage=0;
  hideModal();stopListen();renderAlbum();
+}
+function turnAlbum(step){
+ const next=albumPage+Number(step);
+ if(screen!=='album'||next<0||next>=sheetCount)return;
+ renderAlbum(prints[next*sheetSize].id);
 }
 function renderAlbum(focus){
  view('album');viewer=null;
+ // Restore the right sheet even after cycling through unlocked pictures.
+ const selected=prints.findIndex(p=>p.id===focus);
+ if(selected>=0)albumPage=Math.floor(selected/sheetSize);
+ const heading=$('#album .bookTop h2');
+ if(sheetCount>1){
+  const prev=button('‹','turnAlbum','back','-1'),next=button('›','turnAlbum','back','1');
+  prev.disabled=albumPage===0;next.disabled=albumPage===sheetCount-1;
+  prev.setAttribute('aria-label','前のページ');next.setAttribute('aria-label','次のページ');
+  const page=document.createElement('span');page.className='sheetNumber';
+  page.setAttribute('aria-live','polite');page.textContent=(albumPage+1)+' / '+sheetCount;
+  heading.replaceChildren();heading.append(prev,'イベントCG',page,next);
+ }
  const grid=$('#prints'),count=collected().length;grid.replaceChildren();
  $('#collectionCount').textContent=frameNoText(count)+' / '+prints.length;
  $('#collectionTip').textContent=count===prints.length?'全ての絵がそろいました。絵を選ぶと、その場面を読み返せます。':'各話を最後まで読むと開放。鍵の付いた絵を選ぶと、開放条件が分かります。';
@@ -646,6 +665,7 @@ function renderAlbum(focus){
  for(const [i,pic] of prints.entries()){
   const ready=owned(pic),available=!ready&&Object.keys(pic.at).some(unlocked);
   const tile=button('','inspect','printTile',pic.id);
+  tile.hidden=Math.floor(i/sheetSize)!==albumPage;
   tile.dataset.state=ready?'open':available?'read':'locked';
   tile.style.setProperty('--edge',route(pic.rival).accent);
   const number=document.createElement('span');number.className='printNo';number.textContent=frameNoText(i+1);
@@ -674,10 +694,18 @@ function inspectPrint(id){
  if(available){
   read(available);storyRun.albumId=pic.id;return;
  }
- const r=route(pic.rival);
- $('#collectionTip').textContent=pic.group==='結末'?
-  r.display+' を最終夜の相手に選び、勝利か敗北のどちらかの結末を読み終えると開放。':
-  r.display+' と音楽祭で'+(r.dailyScenes.indexOf(Object.keys(pic.at)[0])+1)+'回対戦し、前の話から順に「'+pic.group+'」まで読むと開放。';
+ const r=route(pic.rival),chapters=Object.keys(pic.at),first=sceneBy(chapters[0]);
+ const tip=$('#collectionTip');
+ if(first.kind==='ending'){
+  const which=chapters.length>1?'どちらかの結末':first.id.endsWith('_victory')?'勝利の結末':'敗北の結末';
+  tip.textContent=r.display+' を最終夜の相手に選び、'+which+'を読み終えると開放。';
+ }else if(first.kind==='invitation'){
+  tip.textContent='5人との交流公演を終え、'+r.display+' の日常3話と招待を読み終えると開放。';
+ }else if(first.kind==='introduction'){
+  tip.textContent='フェリクスと交流公演を行い、'+r.display+' との出会いを読み終えると開放。';
+ }else{
+  tip.textContent=r.display+' と音楽祭で'+(r.dailyScenes.indexOf(first.id)+1)+'回対戦し、前の話から順に「'+pic.group+'」まで読むと開放。';
+ }
 }
 function showPrint(pic,fromStory=false,clean=fromStory){
  if(!pic||(fromStory?storyRun?.art!==pic:!owned(pic)))return;
@@ -741,6 +769,7 @@ function albumKeys(e){
   else if((e.code==='Space'||e.code==='Enter')&&document.activeElement?.tagName!=='BUTTON')cleanView();
   else return false;
  }else if(screen==='album'&&e.code==='Escape')leaveAlbum();
+ else if(screen==='album'&&['ArrowLeft','ArrowRight'].includes(e.code))turnAlbum(e.code==='ArrowLeft'?-1:1);
  else if(screen==='story'&&e.code==='Escape')exitScene();
  else if(screen==='story'&&e.code==='KeyH'&&storyRun?.art)peek();
  else return false;
