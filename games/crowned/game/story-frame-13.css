@@ -22,11 +22,72 @@
   animation: none;
 }
 
-/* The Felix CGs keep the whole instrument, hands, gift and cat above the text. */
-#story[data-edition="felix19"].illustrated #eventArt img {
- height:625rem;
- object-fit:contain;
- object-position:center center;
+/* In story and the clean viewer, let Felix's illustrations use the entire
+   landscape viewport. The usual rhythm-game bounds still apply everywhere else. */
+#app[data-screen="story"][data-story-art="felix"],
+#app[data-screen="still"][data-print-art="felix"] {
+ width:var(--window-w) !important;
+ height:var(--window-h) !important;
+}
+#app[data-story-art="felix"] #eventArt::before { content:none; }
+#app[data-story-art="felix"] #eventArt img,
+#app[data-print-art="felix"] #paper img {
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ object-position:50% var(--crop-y, 7%);
+}
+:is(#story,#still)[data-art="rain-colonnade"] { --crop-y:14%; }
+:is(#story,#still)[data-art="morning-garden"] { --crop-y:20%; }
+:is(#story,#still)[data-art="maestro-evening"] { --crop-y:23%; }
+:is(#story,#still)[data-art="street-gift"] { --crop-y:29%; }
+/* Keep the title out of the central performance area. */
+#app:is([data-story-art="felix"],[data-story-art="jin"]) #story.illustrated h2,
+#app[data-print-art="felix"] #printTools h2 {
+ position:absolute;
+ left:194rem;
+ transform:none;
+ max-width:31cqw;
+ font-size:min(32rem,2.1cqw);
+ line-height:1.3;
+ white-space:normal;
+ text-wrap:balance;
+ color:#ffdfa0;
+ text-shadow:0 2rem 5rem #02061f,0 0 13rem #000;
+}
+#app[data-print-art="felix"] #printTools .bookTop .back { min-width:160rem; }
+/* The cup, cat, clip, open hand and amp sit in the lower part of these pictures.
+   Put the dialogue on the opposite side, leaving those objects in view. */
+#app[data-story-art="felix"] #story.illustrated:is([data-art="morning-garden"],[data-art="maestro-evening"],[data-art="street-gift"],[data-art="lullaby"],[data-art="rain-colonnade"]) .bookLine {
+ left:auto;
+ right:3.5%;
+ width:50.5%;
+ padding-inline:40rem;
+ height:auto;
+ min-height:182rem;
+}
+#app[data-story-art="felix"] #story.illustrated[data-art="lullaby"] .bookLine { width:62%; }
+#app[data-story-art="felix"] #story.illustrated[data-art="rain-colonnade"] .bookLine {
+ left:3.5%;
+ right:auto;
+ width:72%;
+}
+#app[data-story-art="felix"] #story.illustrated[data-art="morning-garden"] .bookLine {
+ left:3.5%;
+ right:auto;
+ width:49%;
+}
+#app[data-story-art="felix"] #story.illustrated:is([data-art="morning-garden"],[data-art="maestro-evening"],[data-art="street-gift"]) #narrative {
+ font-size:30rem;
+ line-height:1.42;
+ padding-right:13rem;
+}
+/* The snare and stick tips lie at 88% of the original. Preserve both hands
+   above the text, with the full-size file available through 絵だけ. */
+#story.illustrated[data-art="sticks"] #eventArt img { height:84%; }
+#story[data-edition="jin"] #storyCast img[data-actor="jin"] {
+ top:13%;
+ height:131%;
 }
 /* Keep the hair below the title and the face clear of all three choices. */
 #story[data-edition="felix19"] #storyCast img[data-actor="felix"] {
@@ -34,13 +95,13 @@
  height:110%;
  left:clamp(67%, 54% + 244rem, 72%);
 }
-#story[data-edition="felix19"].illustrated #storyCast { display:none; }
-#story[data-edition="felix19"].illustrated #portraitCue {
+#story:is([data-edition="felix19"],[data-edition="jin"]).illustrated #storyCast { display:none; }
+#story:is([data-edition="felix19"],[data-edition="jin"]).illustrated #portraitCue {
  top:17rem;
  width:148rem;
  height:148rem;
 }
-#story[data-edition="felix19"].illustrated #portraitCue:not([hidden]) ~ #narrative {
+#story:is([data-edition="felix19"],[data-edition="jin"]).illustrated #portraitCue:not([hidden]) ~ #narrative {
  font-size:31rem;
  line-height:1.42;
 }

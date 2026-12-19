@@ -430,7 +430,7 @@ function read(id,replay=false){
  storyRun.pose=scene.portrait||'dialogue';
  storyRun.place=scene.location;
  $('#storyCast').replaceChildren();
- $('#story').dataset.edition=scene.storyEdition===19?'felix19':'';
+ $('#story').dataset.edition=scene.storyEdition===19?'felix19':scene.rival==='jin'?'jin':'';
  $('#episode').textContent=scene.title;
  view('story');page();
 }
@@ -493,7 +493,7 @@ function page(){
  $('#speaker').textContent=p.choices?'CHOICE':artists[p.speaker]?(p.speakerLabel||scene.speakerLabel||knownName(route(p.speaker))):'CROWNED';
  $('#narrative').textContent=formatLine(p.prompt||p.text);
  updateStoryArt(state,p);
- if(state.art&&scene.storyEdition!==19)$('#portraitCue').hidden=true;
+ if(state.art&&!$('#story').dataset.edition)$('#portraitCue').hidden=true;
  else expression(p);
  $('.bookLine').disabled=!!p.choices;
  const menu=$('#storyChoices');menu.replaceChildren();
@@ -616,6 +616,8 @@ function updateStoryArt(state,page){
  const active=prints.find(pic=>{const r=pic.at[state.scene.id];return r&&state.sourcePage>=r[0]&&state.sourcePage<=r[1]})||null;
  if(state.art===active)return;
  state.art=active;
+ app.dataset.storyArt=active?.rival||'';
+ $('#story').dataset.art=active?.id||'';
  const board=$('#eventArt');
  board.replaceChildren();board.hidden=$('#peek').hidden=!active;
  $('#story').classList.toggle('illustrated',!!active);
@@ -624,7 +626,7 @@ function updateStoryArt(state,page){
  image.alt=active.alt;
  image.onerror=()=>{
   if(storyRun!==state||state.art!==active)return;
-  state.art=null;board.hidden=$('#peek').hidden=true;
+  state.art=null;app.dataset.storyArt=$('#story').dataset.art='';board.hidden=$('#peek').hidden=true;
   $('#story').classList.remove('illustrated');
   notice('絵を読み込めませんでした。物語はそのまま進められます。');
  };
@@ -681,6 +683,8 @@ function showPrint(pic,fromStory=false,clean=fromStory){
  if(!pic||(fromStory?storyRun?.art!==pic:!owned(pic)))return;
  const available=collected();
  viewer={pic,fromStory,clean};
+ app.dataset.printArt=pic.rival;
+ $('#still').dataset.art=pic.id;
  const art=$('#printArt');art.alt=pic.alt;art.src=pic.src;
  $('#printTitle').textContent=pic.title;
  $('#printIndex').textContent=frameNoText(available.indexOf(pic)+1)+' / '+frameNoText(available.length);
@@ -803,7 +807,7 @@ function entranceLine(){
 // Keep the player's festival position while offering the revised opening to older saves.
 const replayOpening=button('序章「雨夜の即興」','recall','secondary','prologue');
 $('#titleChoices .startOptions').appendChild(replayOpening);
-$('.programNo').textContent='BELFORD　✦　MUSIC FESTIVAL　 /　 v'+DATA.felixStory19.version;
+$('.programNo').textContent='BELFORD　✦　MUSIC FESTIVAL　 /　 v'+DATA.version;
 function titleScreen(){
  stopListen();hideModal();phase='free';returnTo='home';storyRun=null;
  if(atTower())select('felix');
@@ -1223,6 +1227,9 @@ function layout(){
  const x=turn?h:w,y=turn?w:h;
  const height=Math.min(y,x/1.54),width=Math.min(x,height*2.32);
  app.classList.toggle('turned',turn);
+ // Let event art reach the window edges, including after manual rotation.
+ app.style.setProperty('--window-w',x+'px');
+ app.style.setProperty('--window-h',y+'px');
  app.style.width=width+'px';app.style.height=height+'px';
  document.documentElement.style.fontSize=height/900+'px';
  render.fit(900*width/height,Math.min(1.4,devicePixelRatio*height/900));
