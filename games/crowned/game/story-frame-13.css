@@ -86,6 +86,14 @@
 :is(#story,#still)[data-art="after-hours"] { --crop-y:43%; }
 :is(#story,#still)[data-art="freedom"] { --crop-y:16%; }
 :is(#story,#still)[data-art="blank"] { --crop-y:15%; }
+:is(#story,#still)[data-art="noel-echo"] { --crop-x:44%; --crop-y:8%; }
+:is(#story,#still)[data-art="noel-camera"] { --crop-y:21%; }
+:is(#story,#still)[data-art="noel-album"] { --crop-x:46%; --crop-y:32%; }
+:is(#story,#still)[data-art="noel-pause"] { --crop-y:9%; }
+:is(#story,#still)[data-art="noel-invitation"] { --crop-x:43%; --crop-y:9%; }
+:is(#story,#still)[data-art="noel-listens"] { --crop-y:29%; }
+:is(#story,#still)[data-art="noel-chair"] { --crop-y:10%; }
+:is(#story,#still)[data-art="noel-summer"] { --crop-y:26%; --crop-x:40%; }
 /* Keep the title out of the central performance area. */
 #app #story.illustrated h2,
 #app #printTools h2 {
@@ -108,6 +116,10 @@
 #story[data-edition="ritsu"] #storyCast img[data-actor="ritsu"] {
  top:12%;
  height:129%;
+}
+#story[data-edition="noel"] #storyCast img[data-actor="noel"] {
+ top:12%;
+ height:128%;
 }
 /* Keep the hair below the title and the face clear of all three choices. */
 #story[data-edition="felix19"] #storyCast img[data-actor="felix"] {

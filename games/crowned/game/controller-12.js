@@ -186,7 +186,7 @@ const bios={
  felix:['エレキヴァイオリン','英国の伯爵家に生まれた天才。家名だけで贈られる拍手には、とうに飽きている。','気になる一小節があれば、夜が明けるまで弾き込む。寮での練習に付き合うのは、黒猫のマエストロ。'],
  jin:['ドラム','後輩を煽るのが得意なドラマー。鋭い一打の裏では、誰よりも細かく相手の呼吸を聴く。','がらんとした倉庫に響く、派手なフィルと止めの一拍。屋上でこっそり練習する音はずっと小さい。'],
  ritsu:['エレキギター','音楽学校に通う留学生。お世辞は苦手だけれど、相手が弾いたフレーズをよく覚えている。','実家は楽器修理店。趣味の建物模型を前にすると、小さな窓枠の作り方まで楽しそうに教えてくれる。'],
- noel:['チェロ','低い音に耳を澄ませる、口数の少ないチェリスト。人と距離をとり、沈黙も音楽の一部として扱う。','演奏が終わったあと、残響が途切れるまで弓を下ろさない。隣に座る人にも同じ時間を求める。'],
+ noel:['チェロ','低い音に耳を澄ませる、口数の少ないチェリスト。人と距離をとり、沈黙も音楽の一部として扱う。','街を離れる前に、古いカメラで景色を撮る。革のスクラップ帳には、旅先の白黒写真が一枚ずつ増えていく。'],
  elio:['ピアノ','イタリア出身の奨学生。穏やかで几帳面な世話役。助言をしながら手帳には相手の癖を書き留めている。','全てを見通しているようで、実は自分の予想が外れる瞬間をずっと待っている。']
 };
 const appearanceId=(id,look)=>id==='elio'&&look==='private'?'elio-private':id;
@@ -430,7 +430,7 @@ function read(id,replay=false){
  storyRun.pose=scene.portrait||'dialogue';
  storyRun.place=scene.location;
  $('#storyCast').replaceChildren();
- $('#story').dataset.edition=scene.storyEdition===19?'felix19':['jin','ritsu'].includes(scene.rival)?scene.rival:'';
+ $('#story').dataset.edition=scene.storyEdition===19?'felix19':['jin','ritsu','noel'].includes(scene.rival)?scene.rival:'';
  $('#episode').textContent=scene.title;
  view('story');page();
 }
@@ -492,7 +492,7 @@ function page(){
  $('#pageNo').textContent=(index+1)+' / '+pages.length;
  $('#speaker').textContent=p.choices?'CHOICE':artists[p.speaker]?(p.speakerLabel||scene.speakerLabel||knownName(route(p.speaker))):'CROWNED';
  $('#narrative').textContent=formatLine(p.prompt||p.text);
- $('#narrative').dataset.long=String($('#narrative').textContent.length>59);
+ $('#narrative').dataset.long=String($('#narrative').textContent.length>54);
  updateStoryArt(state,p);
  if(state.art&&!$('#story').dataset.edition)$('#portraitCue').hidden=true;
  else expression(p);
@@ -521,10 +521,10 @@ function advance(value){
   else{festival();open('memory')}
   return;
  }
- const illustration=scenePrint(scene.id),opening=illustration&&!owned(illustration);
+ const opening=prints.filter(pic=>pic.at[scene.id]&&!owned(pic));
  progress=story.readScene(progress,scene.id,state.selections);save();
  if(state.albumId&&scene.kind!=='ending'){renderAlbum(state.albumId);return}
- if(opening&&scene.kind!=='ending')notice('イベントCGを開放　「'+illustration.title+'」');
+ if(opening.length&&scene.kind!=='ending')notice('イベントCGを開放　'+(opening.length===1?'「'+opening[0].title+'」':opening.length+'枚'));
  if(scene.kind==='introduction')return duel(scene.rival);
  festival();
  if(scene.kind==='ending')return encore(scene.rival);
@@ -679,7 +679,9 @@ function renderAlbum(focus){
  for(const [i,pic] of prints.entries()){
   const ready=owned(pic),available=!ready&&Object.keys(pic.at).some(unlocked);
   const tile=button('','inspect','printTile',pic.id);
-  tile.hidden=!albumSheets[albumPage].includes(pic);
+  const slot=albumSheets[albumPage].indexOf(pic);
+  tile.hidden=slot<0;
+  if(albumSheets[albumPage].length%4===2&&slot===albumSheets[albumPage].length-2)tile.style.gridColumnStart='2';
   tile.dataset.state=ready?'open':available?'read':'locked';
   tile.style.setProperty('--edge',route(pic.rival).accent);
   const number=document.createElement('span');number.className='printNo';number.textContent=frameNoText(i+1);
@@ -720,7 +722,7 @@ function inspectPrint(id){
   const name=prior==='felix'?'フェリクス':route(prior)?.name;
   tip.textContent=(name?name+' と交流公演を行い、':'')+r.display+' との出会いを読み終えると開放。';
  }else{
-  tip.textContent=r.display+' と音楽祭で'+(r.dailyScenes.indexOf(first.id)+1)+'回対戦し、前の話から順に「'+pic.group+'」まで読むと開放。';
+  tip.textContent=r.display+' と音楽祭で'+(r.dailyScenes.indexOf(first.id)+1)+'回対戦し、前の話から順に「'+first.title+'」まで読むと開放。';
  }
 }
 function showPrint(pic,fromStory=false,clean=fromStory){
@@ -737,7 +739,11 @@ function showPrint(pic,fromStory=false,clean=fromStory){
  if(!fromStory){
   const rows=Object.keys(pic.at).filter(seen);
   for(const id of rows){
-   const caption=rows.length>1?(id.endsWith('_victory')?'勝利の結末':'敗北の結末'):'物語を読む';
+   let caption='物語を読む';
+   if(rows.length>1){
+    const day=route(pic.rival).dailyScenes.indexOf(id);
+    caption=day>=0?'日常 '+(day+1):id.endsWith('_victory')?'勝利の結末':'敗北の結末';
+   }
    links.appendChild(button(caption+'　›','revisit','back',id));
   }
  }
@@ -1063,7 +1069,7 @@ function screenBed(){
  if(screen==='story'){
   if(storyRun?.scene.id==='prologue'&&storyRun.place==='colonnade')return 'rain19';
   if(storyRun?.scene.kind==='ending'&&storyRun.scene.rival==='felix')return 'duet19';
-  return ['cafe','garden','glasshouse','dorm_lounge','rooftop'].includes(storyRun?.place)?'warm':'daily';
+  return ['cafe','garden','glasshouse','rainGarden','dorm_lounge','rooftop'].includes(storyRun?.place)?'warm':'daily';
  }
  if(screen==='result'||screen==='curtain'||screen==='card'||screen==='salon'||screen==='still')return 'warm';
  return 'daily';
