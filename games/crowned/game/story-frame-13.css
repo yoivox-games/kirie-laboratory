@@ -1,27 +1,3 @@
-/* The text panel starts at 625 on a 900-unit stage. Use stage height for
-   the portrait scale so extra landscape width never pushes a face down. */
-#app[data-screen=story][data-narrator=face] #hero {
-  --story-width: 790rem;
-  --story-top: 0rem;
-  inset: 0 auto 0 73%;
-  width: var(--story-width);
-  transform: translateX(-50%);
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 84%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 24%, #000 84%, transparent);
-}
-#app[data-screen=story][data-narrator=face][data-look=jin] #hero { --story-width: 782rem; }
-#app[data-screen=story][data-narrator=face][data-look=ritsu] #hero { --story-width: 670rem; --story-top: -78rem; }
-#app[data-screen=story][data-narrator=face][data-look=noel] #hero { --story-width: 745rem; --story-top: -16rem; }
-#app[data-screen=story][data-narrator=face][data-look=elio] #hero { --story-width: 716rem; }
-#app[data-screen=story][data-narrator=face][data-look=elio-private] #hero { --story-width: 672rem; --story-top: -18rem; }
-#app[data-screen=story][data-narrator=face] #hero #heroImg {
-  inset: var(--story-top) auto auto 0;
-  width: 100%;
-  height: auto;
-  animation: none;
-}
-
 :root {
  --safe-left:env(safe-area-inset-left,0px);
  --safe-right:env(safe-area-inset-right,0px);
@@ -68,19 +44,19 @@
 :is(#story,#still)[data-art="street-gift"] { --crop-y:29%; }
 /* Frame faces and props inside the art. All CGs share the base dialogue box. */
 :is(#story,#still)[data-art="jin-pudding"] { --crop-y:25%; }
-:is(#story,#still)[data-art="jin-roof"] { --crop-y:0%; }
+:is(#story,#still)[data-art="jin-roof"] { --crop-y:27%; }
 :is(#story,#still)[data-art="jin-invite"] { --crop-y:52%; }
 :is(#story,#still)[data-art="jin-applause"] { --crop-y:25%; }
 :is(#story,#still)[data-art="jin-name"] { --crop-y:22%; }
-:is(#story,#still)[data-art="chain"] { --crop-y:15%; }
+:is(#story,#still)[data-art="chain"] { --crop-x:37%; --crop-y:33%; }
 :is(#story,#still)[data-art="sticks"] { --crop-y:9%; }
-:is(#story,#still)[data-art="ritsu-theater"] { --crop-x:42%; --crop-y:5%; }
+:is(#story,#still)[data-art="ritsu-theater"] { --crop-x:44%; --crop-y:20%; }
 :is(#story,#still)[data-art="ritsu-toast"] { --crop-y:17%; }
 :is(#story,#still)[data-art="ritsu-workbench"] { --crop-y:40%; }
 :is(#story,#still)[data-art="model"] { --crop-x:43%; --crop-y:46%; }
 :is(#story,#still)[data-art="ritsu-promise"] { --crop-y:36%; }
 :is(#story,#still)[data-art="ritsu-laughter"] { --crop-y:19%; }
-:is(#story,#still)[data-art="ritsu-invite"] { --crop-y:12%; }
+:is(#story,#still)[data-art="ritsu-invite"] { --crop-x:36%; --crop-y:12%; }
 :is(#story,#still)[data-art="bread"] { --crop-y:16%; }
 :is(#story,#still)[data-art="gambit"] { --crop-y:33%; }
 :is(#story,#still)[data-art="after-hours"] { --crop-y:43%; }
@@ -94,7 +70,7 @@
 :is(#story,#still)[data-art="noel-listens"] { --crop-y:29%; }
 :is(#story,#still)[data-art="noel-chair"] { --crop-y:10%; }
 :is(#story,#still)[data-art="noel-summer"] { --crop-y:26%; --crop-x:40%; }
-:is(#story,#still)[data-art="elio-notes"] { --crop-y:22%; --crop-x:44%; }
+:is(#story,#still)[data-art="elio-notes"] { --crop-y:31%; --crop-x:45%; }
 :is(#story,#still)[data-art="elio-cafe"] { --crop-y:26%; --crop-x:45%; }
 :is(#story,#still)[data-art="elio-again"] { --crop-y:18%; --crop-x:47%; }
 :is(#story,#still)[data-art="elio-door"] { --crop-y:8%; }
@@ -118,26 +94,31 @@
  text-shadow:0 2rem 5rem #02061f,0 0 13rem #000;
 }
 #app #printTools .bookTop .back { min-width:160rem; }
-#story[data-edition="jin"] #storyCast img[data-actor="jin"] {
- top:13%;
- height:131%;
+/* The full-screen menu posters have their own lighting and background.
+   Story art uses transparent cutouts. Keep hair below the header and
+   fingertips above the dialogue panel at 625 / 900 on every aspect ratio. */
+#story #storyCast img[data-look^="stage-"] {
+ -webkit-mask-image:linear-gradient(#000 75%,transparent 96%);
+ mask-image:linear-gradient(#000 75%,transparent 96%);
 }
-#story[data-edition="ritsu"] #storyCast img[data-actor="ritsu"] {
- top:12%;
- height:129%;
+#story #storyCast img[data-look="stage-felix"] { top:14%; height:81%; left:68%; }
+#story #storyCast img[data-look="stage-jin"] { top:14%; height:82%; left:69%; }
+#story #storyCast img[data-look="stage-ritsu"] { top:14%; height:79%; left:68%; }
+#story #storyCast img[data-look="stage-noel"] { top:14%; height:93%; left:69%; }
+#story #storyCast img[data-look="stage-elio"] { top:14%; height:91%; left:69%; }
+/* Dialogue and pairs retain their individual outfits. The template controls
+   left and right positions for the two-person scenes. */
+#story #storyCast img[data-look="jin"] { top:13%; height:135%; }
+#story #storyCast img[data-look="ritsu"] { top:13%; height:140%; }
+#story #storyCast img[data-look="noel"] { top:8%; height:134%; }
+#story #storyCast img[data-look="elio"] { top:8%; height:134%; }
+#story #storyCast img[data-look="elio-private"] {
+ top:7%; height:140%;
+ -webkit-mask-image:none;
+ mask-image:none;
 }
-#story[data-edition="noel"] #storyCast img[data-actor="noel"] {
- top:12%;
- height:128%;
-}
-#story[data-edition="elio"] #storyCast img[data-actor="elio"] {
- top:12%;
- height:129%;
-}
-/* Keep the hair below the title and the face clear of all three choices. */
-#story[data-edition="felix19"] #storyCast img[data-actor="felix"] {
- top:14.5%;
- height:110%;
+#story #storyCast img[data-look^="felix"] { top:14.5%; height:110%; }
+#story #storyCast img[data-look^="felix"]:only-child {
  left:clamp(67%, 54% + 244rem, 72%);
 }
 #story.illustrated #storyCast { display:none; }

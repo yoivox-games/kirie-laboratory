@@ -433,6 +433,12 @@ function read(id,replay=false){
  storyRun.pair=scene.kind==='pair'?[...new Set(scene.pages.map(p=>p.speaker).filter(id=>artists[id]))]:null;
  storyRun.pose=scene.portrait||'dialogue';
  storyRun.place=scene.location;
+ // Load the one large cutout this chapter needs, without fetching all five at launch.
+ const stage=DATA.portraits['stage-'+scene.rival];
+ if(stage&&scene.pages.some(p=>p.portrait==='stage')){
+  const preload=storyRun.stagePreload=new Image();
+  preload.fetchPriority='low';preload.src=stage;preload.decode().catch(()=>{});
+ }
  $('#storyCast').replaceChildren();
  $('#story').dataset.edition=scene.storyEdition===19?'felix19':['jin','ritsu','noel','elio'].includes(scene.rival)?scene.rival:'';
  $('#episode').textContent=scene.title;
@@ -456,10 +462,15 @@ function expression(p){
 // persist across a choice and its inserted reply, but never across chapters.
 function castPage(state,focus){
  const cast=$('#storyCast'),{pose,pair,look,last}=state;
- const ids=pose==='scenery'||pose==='stage'?[]:pair||(focus?[focus]:[]);
+ const ids=pose==='scenery'?[]:pair||(focus?[focus]:[]);
  // A solo speaker can change outfit without changing who owns the dialogue.
- const spriteFor=id=>!pair && DATA.portraits[pose] ? pose :
-  pose==='arcade'?'felix-arcade':appearanceId(id,look);
+ const spriteFor=id=>{
+  const base=appearanceId(id,look);
+  if(pair)return base;
+  if(pose==='stage'&&DATA.portraits['stage-'+base])return 'stage-'+base;
+  if(pose==='arcade')return 'felix-arcade';
+  return DATA.portraits[pose]?pose:base;
+ };
  const key=ids.map(spriteFor).join(' ');
  if(state.castKey!==key){
   state.castKey=key;
@@ -471,13 +482,14 @@ function castPage(state,focus){
    img.onerror=()=>{
     img.onerror=null;
     const fallback=appearanceId(id,look);
-    if(sprite!==fallback)img.src=DATA.portraits[fallback];
+    if(sprite!==fallback){img.dataset.look=fallback;img.src=DATA.portraits[fallback]}
    };
    img.src=DATA.portraits[sprite];cast.appendChild(img);
   }
  }
  for(const img of cast.children)img.dataset.active=last&&img.dataset.actor!==last?'no':'yes';
- app.dataset.narrator=pose==='stage'&&focus?'face':'only';
+ // Suppress the menu painting behind transparent actors, including stage cues.
+ app.dataset.narrator='only';
 }
 function page(){
  const state=storyRun,{scene,pages,index}=state,p=pages[index];
@@ -872,7 +884,7 @@ function titleScreen(){
  const p=document.createElement('img');p.alt='';p.src=special.titleArt;
  p.decoding='async';p.fetchPriority='high';root.appendChild(p);
  // Warm the small dialogue set while the player reads the title menu.
- dialoguePreload||=Object.values(DATA.portraits).map(src=>{
+ dialoguePreload||=Object.entries(DATA.portraits).filter(([key])=>!key.startsWith('stage-')).map(([,src])=>{
   const image=new Image();image.fetchPriority='low';image.src=src;
   image.decode().catch(()=>{});return image;
  });

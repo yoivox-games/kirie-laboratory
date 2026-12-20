@@ -20,6 +20,7 @@ const readPublicScore=fetch('./game/data-1.1.txt').then(async reply=>{
  installRitsuStory(score,ritsuStory);
  installNoelStory(score,noelStory);
  installElioStory(score,elioStory);
+ installStoryArt(score,storyArt);
  score.version=gameVersion;
  DATA=score;
  return true;
