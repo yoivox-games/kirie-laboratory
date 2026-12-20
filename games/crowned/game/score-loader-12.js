@@ -17,6 +17,7 @@ const readPublicScore=fetch('./game/data-1.1.txt').then(async reply=>{
  installMusic(score,program14);
  installFelixStory(score,felixStory19);
  installJinStory(score,jinStory);
+ installRitsuStory(score,ritsuStory);
  score.version=gameVersion;
  DATA=score;
  return true;

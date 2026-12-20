@@ -185,7 +185,7 @@ const english={felix:'FELIX',jin:'Jin Fuwa',ritsu:'Ritsu Sakaki',noel:'Noel Weis
 const bios={
  felix:['エレキヴァイオリン','英国の伯爵家に生まれた天才。家名だけで贈られる拍手には、とうに飽きている。','気になる一小節があれば、夜が明けるまで弾き込む。寮での練習に付き合うのは、黒猫のマエストロ。'],
  jin:['ドラム','後輩を煽るのが得意なドラマー。鋭い一打の裏では、誰よりも細かく相手の呼吸を聴く。','がらんとした倉庫に響く、派手なフィルと止めの一拍。屋上でこっそり練習する音はずっと小さい。'],
- ritsu:['エレキギター','精密なリフにこだわり、真っ先にこちらの粗を指摘してくる。自分にも容赦がない。','一度耳にしたフレーズは忘れない。次の練習のために書き直した譜面を、黙って差し出す。'],
+ ritsu:['エレキギター','音楽学校に通う留学生。お世辞は苦手だけれど、相手が弾いたフレーズをよく覚えている。','実家は楽器修理店。趣味の建物模型を前にすると、小さな窓枠の作り方まで楽しそうに教えてくれる。'],
  noel:['チェロ','低い音に耳を澄ませる、口数の少ないチェリスト。人と距離をとり、沈黙も音楽の一部として扱う。','演奏が終わったあと、残響が途切れるまで弓を下ろさない。隣に座る人にも同じ時間を求める。'],
  elio:['ピアノ','イタリア出身の奨学生。穏やかで几帳面な世話役。助言をしながら手帳には相手の癖を書き留めている。','全てを見通しているようで、実は自分の予想が外れる瞬間をずっと待っている。']
 };
@@ -430,7 +430,7 @@ function read(id,replay=false){
  storyRun.pose=scene.portrait||'dialogue';
  storyRun.place=scene.location;
  $('#storyCast').replaceChildren();
- $('#story').dataset.edition=scene.storyEdition===19?'felix19':scene.rival==='jin'?'jin':'';
+ $('#story').dataset.edition=scene.storyEdition===19?'felix19':['jin','ritsu'].includes(scene.rival)?scene.rival:'';
  $('#episode').textContent=scene.title;
  view('story');page();
 }
@@ -492,6 +492,7 @@ function page(){
  $('#pageNo').textContent=(index+1)+' / '+pages.length;
  $('#speaker').textContent=p.choices?'CHOICE':artists[p.speaker]?(p.speakerLabel||scene.speakerLabel||knownName(route(p.speaker))):'CROWNED';
  $('#narrative').textContent=formatLine(p.prompt||p.text);
+ $('#narrative').dataset.long=String($('#narrative').textContent.length>59);
  updateStoryArt(state,p);
  if(state.art&&!$('#story').dataset.edition)$('#portraitCue').hidden=true;
  else expression(p);
@@ -607,7 +608,20 @@ const printBy=id=>prints.find(p=>p.id===id);
 const scenePrint=id=>prints.find(p=>p.at[id]);
 const tagOf=p=>route(p.rival).display+'　'+p.group;
 const frameNoText=i=>String(i).padStart(2,'0');
-const sheetSize=12,sheetCount=Math.ceil(prints.length/sheetSize);
+// Eight illustrations make a dedicated two-row sheet. Keep the remaining
+// works in collection order, up to three rows of four per sheet.
+const albumSheets=[];
+for(let i=0;i<prints.length;){
+ const rival=prints[i].rival;
+ let end=i+1;
+ while(end<prints.length&&prints[end].rival===rival)end++;
+ const group=prints.slice(i,end);
+ const previous=albumSheets[albumSheets.length-1];
+ if(previous&&previous.length!==8&&group.length!==8&&previous.length+group.length<=12)previous.push(...group);
+ else for(let j=0;j<group.length;j+=12)albumSheets.push(group.slice(j,j+12));
+ i=end;
+}
+const sheetCount=albumSheets.length;
 let albumOrigin='festival',viewer=null,albumPage=0;
 function updateStoryArt(state,page){
  // A choice inserts replies into the running list, never into the original.
@@ -631,7 +645,6 @@ function updateStoryArt(state,page){
   $('#story').classList.remove('illustrated');
   notice('絵を読み込めませんでした。物語はそのまま進められます。');
  };
- board.style.setProperty('--still','url("'+active.thumb+'")');
  image.src=active.src;board.appendChild(image);
 }
 function openAlbum(){
@@ -642,13 +655,13 @@ function openAlbum(){
 function turnAlbum(step){
  const next=albumPage+Number(step);
  if(screen!=='album'||next<0||next>=sheetCount)return;
- renderAlbum(prints[next*sheetSize].id);
+ renderAlbum(albumSheets[next][0].id);
 }
 function renderAlbum(focus){
  view('album');viewer=null;
  // Restore the right sheet even after cycling through unlocked pictures.
- const selected=prints.findIndex(p=>p.id===focus);
- if(selected>=0)albumPage=Math.floor(selected/sheetSize);
+ const selected=albumSheets.findIndex(sheet=>sheet.some(p=>p.id===focus));
+ if(selected>=0)albumPage=selected;
  const heading=$('#album .bookTop h2');
  if(sheetCount>1){
   const prev=button('‹','turnAlbum','back','-1'),next=button('›','turnAlbum','back','1');
@@ -659,13 +672,14 @@ function renderAlbum(focus){
   heading.replaceChildren();heading.append(prev,'イベントCG',page,next);
  }
  const grid=$('#prints'),count=collected().length;grid.replaceChildren();
+ grid.dataset.rows=String(Math.ceil(albumSheets[albumPage].length/4));
  $('#collectionCount').textContent=frameNoText(count)+' / '+prints.length;
  $('#collectionTip').textContent=count===prints.length?'全ての絵がそろいました。絵を選ぶと、その場面を読み返せます。':'各話を最後まで読むと開放。鍵の付いた絵を選ぶと、開放条件が分かります。';
  let target;
  for(const [i,pic] of prints.entries()){
   const ready=owned(pic),available=!ready&&Object.keys(pic.at).some(unlocked);
   const tile=button('','inspect','printTile',pic.id);
-  tile.hidden=Math.floor(i/sheetSize)!==albumPage;
+  tile.hidden=!albumSheets[albumPage].includes(pic);
   tile.dataset.state=ready?'open':available?'read':'locked';
   tile.style.setProperty('--edge',route(pic.rival).accent);
   const number=document.createElement('span');number.className='printNo';number.textContent=frameNoText(i+1);
@@ -702,7 +716,9 @@ function inspectPrint(id){
  }else if(first.kind==='invitation'){
   tip.textContent='5人との交流公演を終え、'+r.display+' の日常3話と招待を読み終えると開放。';
  }else if(first.kind==='introduction'){
-  tip.textContent='フェリクスと交流公演を行い、'+r.display+' との出会いを読み終えると開放。';
+  const prior=Object.keys(first.gate.performed||{})[0];
+  const name=prior==='felix'?'フェリクス':route(prior)?.name;
+  tip.textContent=(name?name+' と交流公演を行い、':'')+r.display+' との出会いを読み終えると開放。';
  }else{
   tip.textContent=r.display+' と音楽祭で'+(r.dailyScenes.indexOf(first.id)+1)+'回対戦し、前の話から順に「'+pic.group+'」まで読むと開放。';
  }
@@ -1254,7 +1270,15 @@ function layout(){
  const w=window.innerWidth,h=window.innerHeight,vertical=h>w,turn=vertical&&forceTurn;
  if(!vertical)forceTurn=false;
  const x=turn?h:w,y=turn?w:h;
- const height=Math.min(y,x/1.54),width=Math.min(x,height*2.32);
+ // The drawing can extend beneath a notch. Keep the controls and game
+ // board inside the same safe area they used before viewport-fit=cover.
+ const style=window.getComputedStyle?.(document.documentElement);
+ const inset=edge=>parseFloat(style?.getPropertyValue('--safe-'+edge))||0;
+ const l=inset('left'),r=inset('right'),t=inset('top'),b=inset('bottom');
+ const safeW=w-l-r,safeH=h-t-b;
+ const boardW=turn?safeH:safeW,boardH=turn?safeW:safeH;
+ const height=Math.min(boardH,boardW/1.54),width=Math.min(boardW,height*2.32);
+ app.style.left=(w+l-r)/2+'px';app.style.top=(h+t-b)/2+'px';
  app.classList.toggle('turned',turn);
  // Let event art reach the window edges, including after manual rotation.
  app.style.setProperty('--window-w',x+'px');

@@ -22,25 +22,45 @@
   animation: none;
 }
 
-/* In story and the clean viewer, let the wide illustrations use the entire
-   landscape viewport. The usual rhythm-game bounds still apply everywhere else. */
-#app[data-screen="story"][data-story-art="felix"],
-#app[data-screen="still"][data-print-art="felix"],
-#app[data-screen="story"]:has(#story[data-art^="jin-"]),
-#app[data-screen="still"]:has(#still[data-art^="jin-"]) {
+:root {
+ --safe-left:env(safe-area-inset-left,0px);
+ --safe-right:env(safe-area-inset-right,0px);
+ --safe-top:env(safe-area-inset-top,0px);
+ --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+#app {
+ --edge-left:var(--safe-left);
+ --edge-right:var(--safe-right);
+ --edge-bottom:var(--safe-bottom);
+}
+#app.turned {
+ --edge-left:var(--safe-top);
+ --edge-right:var(--safe-bottom);
+ --edge-bottom:var(--safe-left);
+}
+#story.illustrated .bookTop, #printTools .bookTop {
+ left:max(3.5%, var(--edge-left) + 8rem);
+ right:max(3.5%, var(--edge-right) + 8rem);
+}
+#printTools .prev { left:max(3%, var(--edge-left) + 8rem); }
+#printTools .next { right:max(3%, var(--edge-right) + 8rem); }
+#printTools footer { bottom:max(38rem, var(--edge-bottom) + 6rem); }
+/* Full bleed is the default for every event, including unprefixed legacy ids.
+   Gameplay keeps its capped width. The clean viewer uses the same crop. */
+#app[data-screen="story"][data-story-art]:not([data-story-art=""]),
+#app[data-screen="still"] {
+ left:50% !important;
+ top:50% !important;
  width:var(--window-w) !important;
  height:var(--window-h) !important;
 }
-#app[data-story-art="felix"] #eventArt::before,
-#story[data-art^="jin-"] #eventArt::before { content:none; }
-#app[data-story-art="felix"] #eventArt img,
-#app[data-print-art="felix"] #paper img,
-#story[data-art^="jin-"] #eventArt img,
-#still[data-art^="jin-"] #paper img {
+#eventArt::before { content:none; }
+#story.illustrated #eventArt img,
+#still #paper img {
  width:100%;
  height:100%;
  object-fit:cover;
- object-position:50% var(--crop-y, 7%);
+ object-position:var(--crop-x,50%) var(--crop-y,7%);
 }
 :is(#story,#still)[data-art="rain-colonnade"] { --crop-y:14%; }
 :is(#story,#still)[data-art="morning-garden"] { --crop-y:20%; }
@@ -52,9 +72,23 @@
 :is(#story,#still)[data-art="jin-invite"] { --crop-y:52%; }
 :is(#story,#still)[data-art="jin-applause"] { --crop-y:25%; }
 :is(#story,#still)[data-art="jin-name"] { --crop-y:22%; }
+:is(#story,#still)[data-art="chain"] { --crop-y:15%; }
+:is(#story,#still)[data-art="sticks"] { --crop-y:9%; }
+:is(#story,#still)[data-art="ritsu-theater"] { --crop-x:42%; --crop-y:5%; }
+:is(#story,#still)[data-art="ritsu-toast"] { --crop-y:17%; }
+:is(#story,#still)[data-art="ritsu-workbench"] { --crop-y:40%; }
+:is(#story,#still)[data-art="model"] { --crop-x:43%; --crop-y:46%; }
+:is(#story,#still)[data-art="ritsu-promise"] { --crop-y:36%; }
+:is(#story,#still)[data-art="ritsu-laughter"] { --crop-y:19%; }
+:is(#story,#still)[data-art="ritsu-invite"] { --crop-y:12%; }
+:is(#story,#still)[data-art="bread"] { --crop-y:16%; }
+:is(#story,#still)[data-art="gambit"] { --crop-y:33%; }
+:is(#story,#still)[data-art="after-hours"] { --crop-y:43%; }
+:is(#story,#still)[data-art="freedom"] { --crop-y:16%; }
+:is(#story,#still)[data-art="blank"] { --crop-y:15%; }
 /* Keep the title out of the central performance area. */
-#app:is([data-story-art="felix"],[data-story-art="jin"]) #story.illustrated h2,
-#app:is([data-print-art="felix"],[data-print-art="jin"]) #printTools h2 {
+#app #story.illustrated h2,
+#app #printTools h2 {
  position:absolute;
  left:194rem;
  transform:none;
@@ -66,13 +100,14 @@
  color:#ffdfa0;
  text-shadow:0 2rem 5rem #02061f,0 0 13rem #000;
 }
-#app:is([data-print-art="felix"],[data-print-art="jin"]) #printTools .bookTop .back { min-width:160rem; }
-/* The snare and stick tips lie at 88% of the original. Preserve both hands
-   above the text, with the full-size file available through 絵だけ. */
-#story.illustrated[data-art="sticks"] #eventArt img { height:84%; }
+#app #printTools .bookTop .back { min-width:160rem; }
 #story[data-edition="jin"] #storyCast img[data-actor="jin"] {
  top:13%;
  height:131%;
+}
+#story[data-edition="ritsu"] #storyCast img[data-actor="ritsu"] {
+ top:12%;
+ height:129%;
 }
 /* Keep the hair below the title and the face clear of all three choices. */
 #story[data-edition="felix19"] #storyCast img[data-actor="felix"] {
@@ -80,17 +115,26 @@
  height:110%;
  left:clamp(67%, 54% + 244rem, 72%);
 }
-#story:is([data-edition="felix19"],[data-edition="jin"]).illustrated #storyCast { display:none; }
-#story:is([data-edition="felix19"],[data-edition="jin"]).illustrated #portraitCue {
+#story.illustrated #storyCast { display:none; }
+#story.illustrated #portraitCue {
  top:17rem;
  width:148rem;
  height:148rem;
 }
-#story:is([data-edition="felix19"],[data-edition="jin"]).illustrated #portraitCue:not([hidden]) ~ #narrative {
+#story.illustrated #portraitCue:not([hidden]) ~ #narrative {
  font-size:31rem;
  line-height:1.42;
 }
-/* Keep the album at four columns and three rows even as new chapters are added. */
+/* Reserve room for the portrait beside longer lines on compact screens. */
+#story:not(.illustrated) #portraitCue:not([hidden]) ~ #narrative[data-long="true"] {
+ font-size:min(31rem,1.88cqw);
+ line-height:1.38;
+}
+/* Dedicated two-row sheets for a complete eight-picture route. */
+#prints[data-rows="2"] {
+ grid-template-rows:repeat(2,min(29cqh,16.5cqw));
+ align-content:center;
+}
 #album .bookTop h2 {
  display:flex;
  align-items:center;
