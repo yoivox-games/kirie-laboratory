@@ -19,6 +19,7 @@ const readPublicScore=fetch('./game/data-1.1.txt').then(async reply=>{
  installJinStory(score,jinStory);
  installRitsuStory(score,ritsuStory);
  installNoelStory(score,noelStory);
+ installElioStory(score,elioStory);
  score.version=gameVersion;
  DATA=score;
  return true;

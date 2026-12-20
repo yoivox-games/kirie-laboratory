@@ -94,6 +94,15 @@
 :is(#story,#still)[data-art="noel-listens"] { --crop-y:29%; }
 :is(#story,#still)[data-art="noel-chair"] { --crop-y:10%; }
 :is(#story,#still)[data-art="noel-summer"] { --crop-y:26%; --crop-x:40%; }
+:is(#story,#still)[data-art="elio-notes"] { --crop-y:22%; --crop-x:44%; }
+:is(#story,#still)[data-art="elio-cafe"] { --crop-y:26%; --crop-x:45%; }
+:is(#story,#still)[data-art="elio-again"] { --crop-y:18%; --crop-x:47%; }
+:is(#story,#still)[data-art="elio-door"] { --crop-y:8%; }
+:is(#story,#still)[data-art="elio-choice"] { --crop-y:10%; }
+:is(#story,#still)[data-art="elio-pride"] { --crop-y:11%; }
+:is(#story,#still)[data-art="elio-book"] { --crop-y:24%; }
+:is(#story,#still)[data-art="elio-public-duet"] { --crop-y:2%; }
+:is(#story,#still)[data-art="elio-farewell"] { --crop-y:20%; }
 /* Keep the title out of the central performance area. */
 #app #story.illustrated h2,
 #app #printTools h2 {
@@ -120,6 +129,10 @@
 #story[data-edition="noel"] #storyCast img[data-actor="noel"] {
  top:12%;
  height:128%;
+}
+#story[data-edition="elio"] #storyCast img[data-actor="elio"] {
+ top:12%;
+ height:129%;
 }
 /* Keep the hair below the title and the face clear of all three choices. */
 #story[data-edition="felix19"] #storyCast img[data-actor="felix"] {

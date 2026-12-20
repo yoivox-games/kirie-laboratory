@@ -386,8 +386,12 @@ function festival(){
  nav.appendChild(next);
  nav.appendChild(button('難易度　'+settings.level.toUpperCase(),'toggleLevel','secondary'));
 }
-function festivalLook(id){
- return id==='elio'&&seen('elio_daily_3')?'elio-private':id;
+function encoreLook(id,ending){
+ if(id!=='elio')return id;
+ // On stage Elio keeps his glasses if he wins. A replay from the results
+ // follows that performance, even after both endings have been collected.
+ const chapter=ending||progress.readScenes.findLast(key=>route(id).endings.includes(key));
+ return chapter==='elio_victory'?'elio-private':'elio';
 }
 function duel(id,finale=false){
  hideModal();const r=route(id);
@@ -430,7 +434,7 @@ function read(id,replay=false){
  storyRun.pose=scene.portrait||'dialogue';
  storyRun.place=scene.location;
  $('#storyCast').replaceChildren();
- $('#story').dataset.edition=scene.storyEdition===19?'felix19':['jin','ritsu','noel'].includes(scene.rival)?scene.rival:'';
+ $('#story').dataset.edition=scene.storyEdition===19?'felix19':['jin','ritsu','noel','elio'].includes(scene.rival)?scene.rival:'';
  $('#episode').textContent=scene.title;
  view('story');page();
 }
@@ -516,7 +520,7 @@ function advance(value){
  storyRun=null;
  if(state.replay){
   if(state.albumId)renderAlbum(state.albumId);
-  else if(state.origin==='result'&&scene.kind==='ending')encore(scene.rival);
+  else if(state.origin==='result'&&scene.kind==='ending')encore(scene.rival,scene.id);
   else if(state.origin==='route'&&scene.rival){festival();visit(scene.rival)}
   else{festival();open('memory')}
   return;
@@ -527,12 +531,12 @@ function advance(value){
  if(opening.length&&scene.kind!=='ending')notice('イベントCGを開放　'+(opening.length===1?'「'+opening[0].title+'」':opening.length+'枚'));
  if(scene.kind==='introduction')return duel(scene.rival);
  festival();
- if(scene.kind==='ending')return encore(scene.rival);
+ if(scene.kind==='ending')return encore(scene.rival,scene.id);
  if(scene.kind==='invitation'||scene.kind==='daily')visit(scene.rival);
 }
-function encore(id){
+function encore(id,ending){
  hideModal();phase='free';returnTo='festival';
- select(festivalLook(id),route(id).encoreTrack);start(true);
+ select(encoreLook(id,ending),route(id).encoreTrack);start(true);
 }
 function customModal(id){
  const r=who();
@@ -600,7 +604,7 @@ const navigation={
 };
 
 // Album ownership is derived from completed chapters, including pre-album saves.
-// The same encore still can be earned through either ending.
+// Some encore illustrations are shared. Elio has a different one for each ending.
 const prints=DATA.illustrations;
 const owned=pic=>Object.keys(pic.at).some(seen);
 const collected=()=>prints.filter(owned);
@@ -1069,7 +1073,7 @@ function screenBed(){
  if(screen==='story'){
   if(storyRun?.scene.id==='prologue'&&storyRun.place==='colonnade')return 'rain19';
   if(storyRun?.scene.kind==='ending'&&storyRun.scene.rival==='felix')return 'duet19';
-  return ['cafe','garden','glasshouse','rainGarden','dorm_lounge','rooftop'].includes(storyRun?.place)?'warm':'daily';
+  return ['cafe','vienna','garden','glasshouse','rainGarden','dorm_lounge','rooftop'].includes(storyRun?.place)?'warm':'daily';
  }
  if(screen==='result'||screen==='curtain'||screen==='card'||screen==='salon'||screen==='still')return 'warm';
  return 'daily';
