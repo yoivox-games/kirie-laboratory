@@ -11,7 +11,9 @@ const instruments=(()=>{
    anchor:[218,405],neck:[225,185],tempo:164,
    head:'M98 0H341V179L268 181L264 180L257 176L247 182Q225 192 195 177L177 182H98Z',
    collar:'M209 183L208 173H240L237 188L224 193Z',skin:'#db9775',
-   blink:[407,0,'M181 138L210 139L218 142V156H181ZM233 142L270 136L269 155H231Z'],
+   // Follow the lower edges of the brows, enclosing both outer lash tips.
+   // The closed-eye cel is 12 pixels further left within its own square.
+   blink:[406,0,'M177 130Q184 132 195 132Q210 132 218 139L222 146L217 155L193 155L187 150ZM235 144Q244 133 259 131L280 128L267 150L260 155L239 155Z'],
    variants:[
     [6,231,182,.095,.99,'M91 0H350V165H290L269 169L248 178L231 184L211 179L190 173L180 178L152 170H91Z'],
     [7,205,187,-.1,1,'M80 0H336V179L256 183L243 181L226 183L206 189L178 181L166 177L143 171H80Z'],
@@ -99,6 +101,13 @@ const instruments=(()=>{
     within(c,d,()=>cel(c,n));
    }));
   }
+  // In-between for the drummer. Start from the clean closed eyes and
+  // reveal the original irises only below the moving lash. Cache once.
+  if(id==='jin')heads.push(layer(q.head,face,c=>{
+   c.drawImage(heads[1].img,face[0],face[1]);
+   within(c,'M183 139Q198 143 218 145L215 154H192ZM242 145Q259 143 273 138L262 154H242Z',()=>cel(c,0));
+   path(c,'M180 135Q191 140 210 142Q215 143 219 146Q204 143 194 144Q184 144 180 135ZM238 146Q241 143 247 142Q263 139 275 134Q271 144 260 144Q247 143 238 146Z','#1b0e11');
+  }));
   remove(q.head,1.3);
   if(id==='elio')b.clearRect(179,195,14,4);
   path(b,q.collar,q.skin,'#160f19',1.4);
@@ -438,7 +447,10 @@ const instruments=(()=>{
    if(id==='elio')face=age<313?2:3;
    if(id==='elio-private')face=age<155?2:4;
   }else if(flourish>.56)face=id==='noel'?1:4;
-  else if(shut)face=1;
+  else if(id==='jin'&&bow<=.74){
+   const age=clock?wrap((clock.ms+315)/3420)*3420:(wrap(t/len)-.64)*len;
+   if(age>=0&&age<154)face=age<38||age>=108?5:1;
+  }else if(shut)face=1;
   return {drive,heat,beat,flourish,miss,face,pitch,dy,dx};
  }
  function duration(id,key,anim){

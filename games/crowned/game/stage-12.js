@@ -69,6 +69,31 @@ function beatPosition(song,time){
  while(a<z-1){const mid=(a+z)>>1;if(time<b[mid])z=mid;else a=mid}
  return a+(time-b[a])/(b[a+1]-b[a]);
 }
+// FEVER portraits occupy only the middle of the stage. Fit the whole source
+// between the score and the judgement, independently of the screen aspect.
+// Solo cues may overlap a regular FEVER or finish just after its gauge ends.
+function feverPortrait(images,run,ms,finish){
+ if(images.calmEncore||ms>=finish)return null;
+ const ready=p=>p?.naturalWidth>0&&p.naturalHeight>0;
+ const {fever,solo}=images.cutins||{};
+ const regular=ready(fever)?fever:null,feature=ready(solo)?solo:regular;
+ const envelope=(age,span)=>min(bound(age/190),bound((span-age)/290));
+ const a=regular&&run.fever?envelope(ms-run.feverStart,3100):0;
+ const b=feature&&run.cutInAt!=null?envelope(ms-run.cutInAt,2700):0;
+ const alpha=min(max(a,b),bound((finish-ms)/240));
+ if(!alpha)return null;
+ // If both start on the same beat, hold the solo to the end. Otherwise
+ // dissolve between the two Felix paintings without flashing back.
+ const together=run.cutInAt!=null&&abs(run.feverStart-run.cutInAt)<700;
+ const useSolo=!!feature&&(together||b>0);
+ const blend=useSolo&&!together&&a>0&&feature!==regular?bound((ms-run.cutInAt)/200):1;
+ return {image:useSolo?feature:regular,alpha,solo:useSolo,blend};
+}
+function portraitBox(img,width){
+ const scale=min((width*.37-42)/img.naturalWidth,470/img.naturalHeight);
+ const w=img.naturalWidth*scale,h=img.naturalHeight*scale;
+ return {x:(width-w)/2,y:361-h/2,w,h};
+}
 function painter(canvas,images){
  const c=canvas.getContext('2d',{alpha:true});
  let W=1600,X=800,d=1,pulses=[],reaction=-9999,accent=-9999;
@@ -292,6 +317,40 @@ function painter(canvas,images){
     }
    }
  }
+ // Frame and name sit outside the painted area, even on very wide phones.
+ function portrait(cue,low,beatNow){
+   const {image,alpha,solo,blend}=cue;
+   const {x,y,w,h}=portraitBox(image,W),half=w/2;
+   const color=images.color,edge=half+6;
+   put(X,0);opacity(alpha);
+   if(!low)glow(0,356,w*.98,345,color,.46);
+   rect(-edge-3,y-9,w+18,h+18,ink);
+   rect(-edge,y-6,w+12,h+12,metal(y-6,y+h+6));
+   rect(-half-3,y-3,w+6,h+6,ink);
+   if(blend<1)c.drawImage(images.cutins.fever,x-X,y,w,h);
+   c.save();opacity(blend);c.drawImage(image,x-X,y,w,h);c.restore();
+   for(const sign of [-1,1]){
+    put(0,0,0,sign,1);
+    const side=edge+9;
+    line(side,y+36,side,y+h-36,vg(y,y+h,tint(gold,0),gold,tint(gold,0)),1.8);
+    diamond(side,361,7,26,ink,gold,1.8);
+    diamond(side,361,4,15,color);
+    for(const corner of [y-4,y+h+4]){
+     diamond(edge,corner,7,7,ivory,ink,1.2);
+     if(!low){
+      const phase=sin(beatNow*PI*.5+corner*.03+sign);
+      star(edge,corner,10+5*phase,white);
+     }
+    }
+    end();
+   }
+   // Keep the label clear of both the hands and PERFECT/COMBO.
+   const label=images.label,reach=min(W*.17,max(134,label.length*13+34));
+   poly([-reach,625,-reach+30,605,reach-30,605,reach,625,reach-30,645,-reach+30,645],ink,gold,1.8);
+   for(const s of [-1,1])diamond((reach-21)*s,625,5,8,solo?gold:color);
+   text(label,0,625,31,number,ivory,4);
+   end();
+ }
  function spectrum(time,run,audio,low){
    const cues=state(),beatNow=beat(time),hot=run.fever&&!images.calmEncore,pulse=1-frac(beatNow),soft=time>=cues.soft[0]&&time<cues.soft[1];
    const part=DATA.song.sections?.reduce((last,step)=>step.at<=time?step:last,DATA.song.sections[0]);
@@ -333,21 +392,8 @@ function painter(canvas,images){
    glow(X,ry,310,81,hue,.56+pulse*.24);
    oval(X,ry,231,25,'#04091fd9',gold,2.3);oval(X,ry,217,21,null,tint(ivory,.8),1.4);oval(X,ry,197,18,null,hue,2.6);
    oval(X,ry,144,14,'#010317ce');
-   const elapsed=run.cutInAt===null?-1:time-run.cutInAt;
-   const clip=low?0:bound(elapsed/400)*bound((2700-elapsed)/450);
-   if(clip>0){
-     const a=clip,w=W*.181;
-     put(X,0);opacity(a);
-     poly([-w,221,w,123,w,583,-w,663],ink,ivory,4);c.clip();
-     const h=images.cutins?.solo||images.hero;
-     const z=w*2/h.naturalWidth*(1.04+.135*a);
-     const gesture=images.motion.animations.fever_pose;
-     if(images.id!=='felix'&&gesture)pose(c,images,'fever_pose',gesture.dedicated?elapsed*gesture.durationMs/2700:elapsed,0,620,490,w*2);
-     else if(h.naturalWidth)c.drawImage(h,-h.naturalWidth*z/2,148-elapsed*.013-((images.id==='ritsu'&&!images.gala?0.132:images.id==='august'?0.07:0)*h.naturalHeight*z),h.naturalWidth*z,h.naturalHeight*z);
-     rect(-w,124,w*2,550,vg(270,657,'#06062500','#05091c28','#050720f4'));
-     text(images.label,-w*.07,548,82,book,ivory,7,3,'center',true);
-     end();
-   }
+   const cue=feverPortrait(images,run,time,cues.finish);
+   const clip=cue?.alpha||0;
    if(clip<1){
     const m=images.motion.animations;
     let id=hot?'fever':'play',t;
@@ -371,24 +417,13 @@ function painter(canvas,images){
      ms:time,beat:beatNow,cues,accent,reaction,feverStart:run.feverStart,feverEnd:run.feverEnd
     });end();
    }
+   if(cue){
+    portrait(cue,low,beatNow);
+    canvas.dataset.motion='fever';
+   }
    if(part){
     const stage=part.source.toUpperCase()+'    /    '+part.tempo+' BPM';
     text(stage,X,108,22,number,ivory,2.1,3);
-   }
-   // Short first FEVER flourish stays within the clear space between the rails.
-   const age=time-run.feverStart;
-   if(!low&&run.fevers===1&&age>=0&&age<1450&&clip===0&&images.hero.naturalWidth){
-    const mix=bound(age/190)*bound((1450-age)/230),w=W*.167;
-    const accent=images.color;
-    put(X,0);opacity(mix);
-    poly([-w,504,w,450,w,564,-w,620],ink,accent,3);c.clip();
-    const h=images.cutins?.fever||images.hero,iw=h.naturalWidth;
-    const fy=images.cutins?.fever?.naturalWidth ? .27 : images.gala?({felix:.15,ritsu:.236,jin:.2,noel:.174,elio:.264,'elio-private':.224}[images.id]||.205):
-      ({felix:.19,ritsu:.337,jin:.187,noel:.209,elio:.21,'elio-private':.239,august:.25}[images.id]||.2);
-    const z=w*2.47/iw;
-    c.drawImage(h,-w*1.25+(1-mix)*w*.22,528-fy*h.naturalHeight*z,iw*z,h.naturalHeight*z);
-    rect(-w,428,2*w,235,hg(-w,w,tint(ink,.97),tint(ink,.05),tint(accent,.28)));
-    text('FEVER',-w+12,568,39,number,ivory,1,3,'left',true);end();
    }
  }
  function hud(ms,run){

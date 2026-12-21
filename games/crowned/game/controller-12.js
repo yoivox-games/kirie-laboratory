@@ -231,12 +231,19 @@ function select(look,trackId){
  const toLoad=[hero];
  for(const [file,url] of Object.entries(a.sheets)){
   if(file===a.motion.phraseSheet&&typeof Path2D==='function')continue;
-  const image=new Image();image.src=url;sheets[file]=image;toLoad.push(image)
+  const image=new Image();
+  image.src=look==='jin'&&file===a.motion.phraseSheet?url+'?v=1100':url;
+  sheets[file]=image;toLoad.push(image)
  }
  Object.assign(images,{id:look,motion:a.motion,sheets,hero,label:titleOf(look).replace(' 裏',' / ALT'),color:r.id==='felix'?'#37efff':look==='elio-private'?'#2decc4':r.id==='elio'?'#5fffc2':r.accent,
   faceOffset:gala?0:({ritsu:.2,'elio-private':.12})[look]||0});
  images.cutins={};
- for(const [key,url] of Object.entries(DATA.cutins?.[look]||{})){const image=new Image();image.src=url;images.cutins[key]=image;toLoad.push(image)}
+ // Start decoding only the current player's artwork. The game can still
+ // start and show the live musician if an optional portrait is unavailable.
+ for(const [key,url] of Object.entries(DATA.cutins?.[look]||{})){
+  const image=new Image();image.decoding='async';image.src=url;images.cutins[key]=image;
+  image.decode().catch(()=>{});
+ }
  app.dataset.look=look;
  app.style.setProperty('--accent',images.color);
  document.documentElement.style.setProperty('--cover','url("'+a.hero+'")');
