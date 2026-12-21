@@ -247,7 +247,7 @@ function select(look,trackId){
  artReady=Promise.all(toLoad.map(p=>p.decode().catch(()=>{if(!p.naturalWidth)throw Error('Image not ready')}))).then(()=>stamp===artSerial,()=>false);
  stage.setAttribute('aria-label',actorTitle()+'と演奏する4レーン');
  $('#swap').hidden=r.id!=='elio';$('#swap').textContent=look==='elio'?'裏のエリオへ':'通常のエリオへ';
- $('.rival').setAttribute('aria-label',actorTitle()+'のプロフィール');
+ $('.rival').setAttribute('aria-label',actorTitle()+'のライバル手帳を開く');
  $('.mini').innerHTML=(phase==='free'&&returnTo==='home'?'PLAYER':'RIVAL')+' <i></i> '+r.instrument.toUpperCase();
  $('.signature').textContent=atTower()?'August Bell':english[r.id];$('.jname').firstChild.textContent=actorTitle()+' ';
  $('#trackLabel').textContent=marker()+'　◆　'+timeText(DATA.song.duration/1000);
@@ -317,7 +317,9 @@ function battle(){
  $('.jpHead').textContent=actorTitle();
  $('#scene').textContent=stageName()+'　／　'+(atTower()?'指揮':bios[r.id][0])+'\n'+track().title;
  $('#line').textContent=formatLine(entranceLine());
- $('#preHelp').textContent=k.toUpperCase()+(images.encore?'　／　アンコール共演':'　／　勝利まで '+scoreFmt(rules[k].target)+' 点');
+ const goal=phase==='challenge'?story.nextChapter(progress,r.id):null;
+ const opens=goal?.action==='duel'?'で'+chapterLabel(goal.scene)+'を開放':'';
+ $('#preHelp').textContent=k.toUpperCase()+(images.encore?'　／　アンコール共演':'　／　目標 '+scoreFmt(rules[k].target)+' 点'+opens);
  view('intro');
 }
 function finish(){
@@ -332,7 +334,8 @@ function finish(){
    freeBest[scoreKey()]=Math.max(s.score,freeBest[scoreKey()]||0);
   }else{
    progress=story.recordResult(progress,{id:performId,rival:r.id,level:k,score:s.score,phase,completed:true,autoplay:false,fullCombo:s.full});
-   nextResult=phase==='finale'?r.id+(win?'_victory':'_defeat'):r.dailyScenes.find(id=>!seen(id)&&unlocked(id));
+   const step=story.nextChapter(progress,r.id);
+   nextResult=phase==='finale'?r.id+(win?'_victory':'_defeat'):win&&step.action==='read'?step.scene:null;
   }
   if(s.full||atTower())recordBonus(s.full,win);
   save();
@@ -348,10 +351,15 @@ function finish(){
  $('#badge').innerHTML='<span>MAX COMBO　'+s.maxCombo+'</span><span>◆</span><span>'+(demo?'記録対象外':rank==='perfect'?'ALL PERFECT':s.full?'FULL COMBO':'FEVER × '+s.fevers)+'</span>';
  $('.afterLine b').textContent=titleOf(current);
  $('.afterLine p').textContent=images.encore?formatLine(talk().before[5]):demo?formatLine(entranceLine()):high&&previousBest>0&&win&&!s.full&&!atTower()?special.cards[current].improve:formatLine(talk().after[rank]);
- $('[data-do="again"]').firstChild.nodeValue=demo?'自分で演奏':'再挑戦';
+ $('[data-do="again"]').firstChild.nodeValue=demo?'自分で演奏':nextResult?'もう一度演奏':'再挑戦';
+ if(!demo&&phase==='challenge'&&!win){
+  const goal=story.nextChapter(progress,r.id);
+  if(goal.action==='duel')$('#finScore span').textContent=chapterLabel(goal.scene)+'まで\nあと '+scoreFmt(s.rule.target-s.score)+' 点';
+ }
  $('#result [data-do="home"]').textContent=returnTo==='festival'?'音楽祭へ':'選曲へ';
  $('#postAction').hidden=!(nextResult||returnTo==='gallery'||atTower()||(images.encore&&returnTo==='festival'));
- $('#postAction').textContent=atTower()?'終章を読む　›':images.encore&&returnTo==='festival'?'終演の挨拶　›':nextResult?(phase==='finale'?'結末を読む':'日常を読む')+'　›':'モーションへ　›';
+ $('#postAction').textContent=atTower()?'終章を読む　›':images.encore&&returnTo==='festival'?'終演の挨拶　›':nextResult?displayName(r.id)+'の'+(phase==='finale'?'結末':chapterLabel(nextResult))+'を読む　›':'モーションへ　›';
+ $('#postAction').dataset.chapter=nextResult||'';
  view('result');
 }
 function goHome(){
@@ -361,29 +369,61 @@ function goHome(){
 function pick(id){
  phase='free';returnTo='home';select(id);
 }
+// The festival, journal and result screens all use the same next chapter.
+const displayName=id=>({felix:'フェリックス',jin:'迅',ritsu:'律',noel:'ノエル',elio:'エリオ'})[id];
+const episodesFor=r=>[r.introduction,...r.dailyScenes,r.invitation,...r.endings];
+const pairsFor=id=>scenes.filter(s=>s.kind==='pair'&&Object.hasOwn(s.gate.cleared,id));
+const pairName=s=>Object.keys(s.gate.cleared).map(displayName).join(' と ');
+function chapterLabel(id){
+ const s=sceneBy(id);
+ if(id==='prologue')return '共通序章';
+ if(s.kind==='pair')return 'ふたりの会話';
+ const r=route(s.rival);
+ if(id===r.introduction)return '序章';
+ if(id===r.invitation)return '招待状';
+ if(s.kind==='ending')return id.endsWith('_victory')?'結末・勝利':'結末・敗北';
+ return '第'+(r.dailyScenes.indexOf(id)+1)+'話';
+}
+function direction(id){
+ const {action,scene}=story.nextChapter(progress,id);
+ const label=action==='duel'?'演奏で'+chapterLabel(scene)+'へ':
+  action==='finale'?'最終夜に挑む':action==='encore'?'アンコール':chapterLabel(scene)+'を読む';
+ const detail=action==='duel'||action==='finale'?settings.level.toUpperCase()+'　目標 '+scoreFmt(rules[settings.level].target)+' 点':
+  action==='encore'?'共演をもう一度':scene==='prologue'?'ここから物語が始まります':'続きが読めます';
+ return {action,scene,label,detail,value:action==='read'?scene:id};
+}
+function suggestedRoute(){
+ const waiting=catalog.routes.find(r=>r.endings.some(key=>unlocked(key)&&!seen(key)));
+ if(waiting)return waiting;
+ const active=route(progress.activeRoute)||route(sceneBy(progress.readScenes.at(-1))?.rival);
+ if(active&&!active.endings.some(seen))return active;
+ return catalog.routes.find(r=>seen(r.introduction)&&!r.endings.some(seen))||
+  catalog.routes.find(r=>!r.endings.some(seen))||active||catalog.routes[0];
+}
+function nextGoal(){
+ if(!seen('prologue'))return button('共通序章　雨夜の即興　›','read','gold','prologue');
+ const r=suggestedRoute(),step=direction(r.id);
+ if(towerReady()&&step.action==='encore')return button('時計塔の公演　›','towerStart','gold');
+ return button(displayName(r.id)+'　'+step.label+'　›',step.action,'gold',step.value);
+}
 function festival(){
  stopListen();hideModal();storyRun=null;phase='free';returnTo='festival';
  scenery('city');view('festival');
  const list=$('#festivalList'),nav=$('#nextShow');list.replaceChildren();nav.replaceChildren();
- let first=null;
  for(const r of catalog.routes){
-  const p=progress.routes[r.id],ready=unlocked(r.introduction),ending=r.endings.find(id=>unlocked(id)&&!seen(id));
-  const b=button('','visit','routeCard',r.id),pic=document.createElement('img');
-  const cleared=r.dailyScenes.filter(seen).length;
-  const look=r.id;
-  pic.src=artists[look].hero;pic.alt='';
-  const badge=ending?'結末を読む':!ready?'未開放':!seen(r.introduction)?'出会い':r.endings.some(seen)?'アンコール':story.canEnterFinale(progress,r.id)?'最終夜':p.performances+' 戦　／　日常 '+cleared+' of 3';
+  const step=direction(r.id),b=button('','visit','routeCard',r.id),pic=document.createElement('img');
+  pic.src=artists[r.id].hero;pic.alt='';
+  const badge=step.action==='encore'?'結末を読了':step.label;
   b.innerHTML='<b>'+r.display+'</b><span>'+badge+'</span>';b.prepend(pic);
-  b.style.setProperty('--edge',r.accent);b.disabled=!ready;list.appendChild(b);
-  if(!first&&ready&&(!seen(r.introduction)||!p.performances))first=r;
+  b.style.setProperty('--edge',r.accent);
+  b.disabled=!unlocked(r.introduction);
+  b.setAttribute('aria-label',displayName(r.id)+'　'+(seen(r.introduction)?'ライバル手帳を開く　':'')+badge);
+  list.appendChild(b);
  }
  const pairs=scenes.filter(s=>s.kind==='pair'&&unlocked(s.id)&&!seen(s.id)).length;
  $('#festival [data-do="memory"]').textContent=pairs?'思い出 ◆'+pairs:'思い出';
- const tip=document.createElement('span');
- tip.textContent='物語　'+progress.readScenes.length+' / '+scenes.length+'　　　結末　'+progress.unlockedEndings.filter(seen).length+' / 10';
- nav.appendChild(tip);
- const next=seen('prologue')?(first?button((seen(first.introduction)?'対戦へ　':'出会い　')+first.display+'　›','visit','gold',first.id):nextGoal()):button('序章　雨夜の即興　›','read','gold','prologue');
- nav.appendChild(next);
+ nav.appendChild(button('ライバル手帳　›','journal','secondary',suggestedRoute().id));
+ nav.appendChild(nextGoal());
  nav.appendChild(button('難易度　'+settings.level.toUpperCase(),'toggleLevel','secondary'));
 }
 function encoreLook(id,ending){
@@ -395,40 +435,102 @@ function encoreLook(id,ending){
 }
 function duel(id,finale=false){
  hideModal();const r=route(id);
- if(!seen(r.introduction))return;
+ if(!seen(r.introduction)||finale&&!story.canEnterFinale(progress,id))return;
  if(finale){progress=story.beginFinale(progress,id);save()}
  phase=finale?'finale':'challenge';returnTo='festival';
  select(id);battle();
 }
+let bookId='felix',bookTab='chapters';
 function visit(id){
- const r=route(id);
- if(!seen(r.introduction))return read(r.introduction);
- if(!progress.routes[id].performances)return duel(id);
- open('route');$('#panelTitle').textContent=knownName(r);
- const choices=scrollList(),p=progress.routes[id];
- const intro=button('再戦する　　'+settings.level.toUpperCase()+'　›','duel','gold',id);
- choices.appendChild(intro);
- for(const [i,name] of r.dailyScenes.entries()){
-  const b=button('日常 '+(i+1)+'　 '+(unlocked(name)?sceneBy(name).title+(scenePrint(name)?'　◆ CG':'')+(seen(name)?'　✓':''):'前話 ＋ '+(i+1)+' 戦で開放'),'read','secondary',name);
-  b.disabled=!unlocked(name);choices.appendChild(b)
+ if(!seen('prologue'))return read('prologue');
+ if(!seen(route(id).introduction))return read(route(id).introduction);
+ journal(id);
+}
+function journal(id,tab='chapters'){
+ if(!route(id))return;
+ bookId=id;bookTab=tab;
+ open('route');
+}
+function switchBook(delta){
+ const ids=catalog.rivalOrder;
+ journal(ids[(ids.indexOf(bookId)+Number(delta)+ids.length)%ids.length],bookTab);
+}
+function journalRow(list,id,label,condition){
+ const available=unlocked(id),done=seen(id);
+ const row=button('', 'read','chapterRow',id);
+ const title=available?sceneBy(id).title:condition;
+ row.dataset.status=done?'done':available?'new':'locked';
+ row.innerHTML='<b>'+label+'</b><span>'+title+'</span><em>'+(done?'再読　›':available?'読む　›':'未開放')+'</em>';
+ row.disabled=!available;list.appendChild(row);
+}
+function drawJournal(){
+ const id=bookId,r=route(id),stats=progress.routes[id],step=direction(id),pairs=pairsFor(id);
+ const unlockedPairs=pairs.filter(s=>unlocked(s.id)&&!seen(s.id)).length;
+ const title=$('#panelTitle');title.replaceChildren();
+ const name=document.createElement('span');name.textContent='ライバル手帳　／　'+displayName(id);
+ const prev=button('‹','switchBook','journalArrow','-1'),next=button('›','switchBook','journalArrow','1');
+ prev.setAttribute('aria-label','前のライバル');next.setAttribute('aria-label','次のライバル');
+ title.append(prev,name,next);
+ shade.dataset.journal=bookTab;
+ const tabs=document.createElement('nav');tabs.className='journalTabs';
+ for(const [key,label] of [['chapters','物語　'+episodesFor(r).filter(seen).length+' / 7'],['pairs','ふたりの会話'+(unlockedPairs?'　◆'+unlockedPairs:'')],['profile','プロフィール']]){
+  const tab=button(label,'bookTab','bookTab',key);tab.setAttribute('aria-pressed',String(bookTab===key));tabs.appendChild(tab);
  }
- if(!seen(r.invitation)){
-  const ready=unlocked(r.invitation);
-  const b=button(ready?'招待状　'+sceneBy(r.invitation).title:'招待状　全員と対戦 ＋ 日常３話','read','secondary',r.invitation);
-  b.disabled=!ready;choices.appendChild(b);
- }else choices.appendChild(button('最終夜に挑む　›','finale','gold',id));
- for(const end of r.endings.filter(unlocked))choices.appendChild(button('結末　'+sceneBy(end).title+(seen(end)?'　✓':''),'read','secondary',end));
- if(r.endings.some(seen))choices.appendChild(button('アンコール　›','encore','gold',id));
- const titles=story.titles(progress,id).map(t=>t.text);
- const note=document.createElement('div');note.className='hint';note.textContent=p.performances+' 戦 '+p.wins+' 勝　／　称号　'+titles.join('・');choices.appendChild(note);
+ panel.appendChild(tabs);
+ const lead=document.createElement('div');lead.className='journalNext';
+ const info=document.createElement('div');
+ const titleText=step.scene?sceneBy(step.scene).title:step.action==='finale'?'勝敗で結末が変わります':tracks[r.encoreTrack].title;
+ info.innerHTML='<small>'+step.detail+'</small><strong>'+titleText+'</strong>';
+ lead.append(info,button(step.label+'　›',step.action,'gold',step.value));
+ panel.appendChild(lead);
+ if(bookTab==='profile'){
+  const alt=id==='elio'&&current==='elio-private';
+  const bio=id==='felix'&&!seen('felix_invitation')?[bios.felix[0],'気品と自信にあふれる、若き天才ヴァイオリニスト。舞台ではFELIXと名乗る。','自由な即興と勝負が好き。寮では黒猫マエストロの世話をしている。']:bios[id];
+  const profile=document.createElement('div');profile.className='journalProfile';profileStart=performance.now();
+  const art=images.id===(alt?'elio-private':id)?'<canvas id="mini" width="420" height="420"></canvas>':'<img alt="" src="'+artists[id].hero+'">';
+  const best=Math.max(...Object.values(stats.best)),bond=catalog.relationshipLabels[story.relationship(progress,id)];
+  const titles=story.titles(progress,id).map(t=>t.text);
+  profile.innerHTML=art+'<section><h3>'+knownName(r)+(alt?'　素顔':'')+'</h3><small>'+r.age+'歳　／　'+bio[0]+'　／　'+placeNames[r.stage]+'</small>'+
+   '<p>'+(alt?'閉館後、眼鏡を外して前髪を下ろす。丁寧な「僕」は、低い声の「俺」に変わる。':bio[1])+' '+bio[2]+'</p>'+
+   '<div>関係　'+bond+'　／　音楽祭 '+stats.performances+'戦 '+stats.wins+'勝　／　最高点 '+(best?scoreFmt(best):'―')+'</div>'+
+   '<div>称号 '+titles.length+' / 4　'+(titles.join('・')||'初演で獲得')+'</div></section>';
+  panel.appendChild(profile);
+  if(screen==='home'&&who().id===id)panel.appendChild(button('選曲中の曲を自由演奏　›','battle','journalFree'));
+  return;
+ }
+ const list=scrollList();list.className='scroll journalRows';
+ if(bookTab==='pairs'){
+  const hint=document.createElement('p');hint.className='journalTip';
+  hint.textContent='音楽祭でふたりの曲を各2回クリアすると読める番外編です。本編は単独で進められます。';
+  list.appendChild(hint);
+  for(const s of pairs){
+   const goals=Object.keys(s.gate.cleared).map(k=>displayName(k)+' '+Math.min(2,story.marks(progress,k))+'/2');
+   journalRow(list,s.id,pairName(s),goals.join('　'));
+  }
+  return;
+ }
+ for(const key of episodesFor(r)){
+  const n=r.dailyScenes.indexOf(key);
+  const condition=key===r.introduction?'共通序章を読む':
+   n!==-1?(story.marks(progress,id)>n?'前の話を読む':'音楽祭で'+(n+1)+'回クリア'):
+   key===r.invitation?'第3話を読む':'最終夜で'+(key.endsWith('_victory')?'勝利':'敗北');
+  journalRow(list,key,chapterLabel(key),condition);
+ }
+ if(r.endings.some(seen)){
+  list.appendChild(button('最終夜にもう一度挑む　›','finale','secondary',id));
+  list.appendChild(button('アンコールを聴く　›','encore','secondary',id));
+ }
+ if(seen(r.introduction))list.appendChild(button('通常演奏に再挑戦　›','duel','secondary',id));
 }
 function scrollList(){
  const list=document.createElement('div');list.className='scroll';panel.appendChild(list);return list;
 }
 function read(id,replay=false){
  if(!unlocked(id))return;
- const scene=sceneBy(id),origin=modal||screen;hideModal();
- storyRun={scene,origin,pages:scene.pages.slice(),index:0,selections:{},look:scene.appearances?.elio||'public',replay:seen(id),last:null};
+ const scene=sceneBy(id),origin=modal||screen;
+ const fromBook=modal==='route'||modal==='profile'?{id:bookId,tab:bookTab}:null;
+ hideModal();
+ storyRun={scene,origin,fromBook,pages:scene.pages.slice(),index:0,selections:{},look:scene.appearances?.elio||'public',replay:seen(id),last:null};
  // In shared scenes use a fixed mark for each speaker, including narrator turns.
  storyRun.pair=scene.kind==='pair'?[...new Set(scene.pages.map(p=>p.speaker).filter(id=>artists[id]))]:null;
  storyRun.pose=scene.portrait||'dialogue';
@@ -533,7 +635,7 @@ function advance(value){
  if(state.replay){
   if(state.albumId)renderAlbum(state.albumId);
   else if(state.origin==='result'&&scene.kind==='ending')encore(scene.rival,scene.id);
-  else if(state.origin==='route'&&scene.rival){festival();visit(scene.rival)}
+  else if(state.fromBook){festival();journal(state.fromBook.id,state.fromBook.tab)}
   else{festival();open('memory')}
   return;
  }
@@ -544,7 +646,9 @@ function advance(value){
  if(scene.kind==='introduction')return duel(scene.rival);
  festival();
  if(scene.kind==='ending')return encore(scene.rival,scene.id);
- if(scene.kind==='invitation'||scene.kind==='daily')visit(scene.rival);
+ if(scene.kind==='pair'){
+  if(state.fromBook)journal(state.fromBook.id,'pairs');else open('memory');
+ }else if(scene.kind==='invitation'||scene.kind==='daily')journal(scene.rival);
 }
 function encore(id,ending){
  hideModal();phase='free';returnTo='festival';
@@ -552,15 +656,9 @@ function encore(id,ending){
 }
 function customModal(id){
  const r=who();
- if(id==='profile'){
-  const stats=progress.routes[r.id],info=r.id==='felix'&&!seen('felix_invitation')?['エレキヴァイオリン','気品と自信にあふれる、若き天才ヴァイオリニスト。舞台ではFELIXと名乗る。','自由な即興と勝負が好き。寮では黒猫マエストロの世話をしている。']:bios[r.id],alt=current==='elio-private';
-  profileStart=performance.now();
-  const bond=catalog.relationshipLabels[story.relationship(progress,r.id)];
-  panel.innerHTML='<div class="bio"><canvas id="mini" width="420" height="420"></canvas><section>'+
-   '<h3>'+actorTitle()+'</h3><div class="label">'+r.age+'歳　／　'+info[0]+'</div>'+
-   '<p>'+(alt?'閉館後、眼鏡を外して前髪を下ろす。丁寧な「僕」は、低い声の「俺」に変わる。':info[1])+'</p><p>'+info[2]+'</p>'+
-   '<div class="bond">音楽祭　'+bond+'　◆　'+stats.performances+' 戦　'+stats.wins+' 勝<br>BEST　'+scoreFmt(bestScore())+'　／　称号 '+story.titles(progress,r.id).length+' / 4</div></section></div>'+
-   '<div class="options"><button class="secondary" data-do="back">戻る</button><button class="gold" data-do="battle">対戦する</button></div>';
+ if(id==='profile'||id==='route'){
+  if(id==='profile'){bookId=r.id;bookTab='profile'}
+  drawJournal();
  }else if(id==='songs'){
   const list=scrollList();
   for(const t of Object.values(tracks).filter(t=>t.rival===r.id)){
@@ -571,8 +669,24 @@ function customModal(id){
    b.querySelector('small').textContent=locked?unlockHint(t):timeText(t.song.duration/1000);
    b.setAttribute('aria-pressed',String(activeTrack===t.id));b.disabled=locked;list.appendChild(b);
   }
-  }else if(id==='memory'){
+ }else if(id==='memory'){
   const list=scrollList();
+  const heading=text=>{const el=document.createElement('h3');el.className='memoryHeading';el.textContent=text;list.appendChild(el)};
+  list.appendChild(button('イベントCG　'+collected().length+' / '+prints.length+'　›','album','gold'));
+  heading('物語　'+progress.readScenes.length+' / '+scenes.length+'　　結末　'+progress.unlockedEndings.filter(seen).length+' / 10');
+  list.appendChild(button('共通序章　雨夜の即興','read','secondary','prologue'));
+  for(const r of catalog.routes){
+   const b=button(displayName(r.id)+'　序章「'+sceneBy(r.introduction).title+'」','read','secondary',r.introduction);
+   b.disabled=!unlocked(r.introduction);list.appendChild(b);
+  }
+  heading('キャラクター別の物語');
+  for(const r of catalog.routes)list.appendChild(button(displayName(r.id)+'　'+episodesFor(r).filter(seen).length+' / 7　　話を選ぶ　›','journal','secondary',r.id));
+  heading('ふたりの会話　各2回クリアで開放');
+  for(const s of scenes.filter(s=>s.kind==='pair')){
+   const b=button(pairName(s)+'　'+(unlocked(s.id)?(seen(s.id)?'再読':'読む　›'):'未開放'),'read','secondary',s.id);
+   b.disabled=!unlocked(s.id);list.appendChild(b);
+  }
+  heading('特別公演と衣装');
   if(towerReady()){
    list.appendChild(button('星時計塔　最後の招待状　›','towerStart','gold'));
    for(const key of bonuses().tower)list.appendChild(button('終章　'+(key==='win'?'指揮棒の行方':'もう一度、夜明けを'),'towerRead','secondary',key));
@@ -581,15 +695,7 @@ function customModal(id){
    hint.disabled=true;list.appendChild(hint);
   }
   list.appendChild(button('特別衣装　'+Object.keys(special.cards).filter(fcOpen).length+' / 6　›','salon','secondary'));
-  list.appendChild(button('イベントCG　'+collected().length+' / '+prints.length+'　›','album','gold'));
-  for(const r of catalog.routes){
-   if(r.endings.some(seen))list.appendChild(button(r.display+'　アンコール','encore','gold',r.id));
-  }
-  for(const s of [...scenes].sort((a,b)=>Number(unlocked(b.id)&&!seen(b.id))-Number(unlocked(a.id)&&!seen(a.id)))){
-   const b=button((seen(s.id)?'✓　':unlocked(s.id)?'◆　':'◇　')+(s.kind==='pair'?'幕間　':s.rival?route(s.rival).display+'　':'')+(unlocked(s.id)?s.title:'未開放'),'recall','secondary',s.id);
-   if(unlocked(s.id)&&scenePrint(s.id))b.textContent+='　◆ CG';
-   b.disabled=!unlocked(s.id);list.appendChild(b);
-  }
+  for(const r of catalog.routes)if(r.endings.some(seen))list.appendChild(button(r.display+'　アンコール','encore','gold',r.id));
  }else if(id==='import'){
   panel.innerHTML='<div class="hint"></div><div class="options"><button class="secondary" data-do="back">やめる</button><button class="gold" data-do="confirmLoad">読み込む</button></div>';
   $('.hint').textContent=pendingImport.progress.name+' の記録で現在の記録を置き換えます。';
@@ -607,7 +713,7 @@ const navigation={
  pick,swap:()=>select(current==='elio'?'elio-private':'elio',activeTrack),
  track(id){hideModal();select(current,id)},
  gallery,move,look(id){select(id);move(selectedMotion)},
- festival,visit,duel,finale:id=>duel(id,true),encore,exitScene,
+ festival,visit,journal,switchBook,bookTab:key=>journal(bookId,key),duel,finale:id=>duel(id,true),encore,exitScene,
  album:openAlbum,turnAlbum,leaveAlbum,inspect:inspectPrint,peek,cleanView,cycle:cyclePrint,closePrint,revisit,
  read,recall:id=>read(id,true),advance:()=>advance(),choose:advance,
 
@@ -732,13 +838,11 @@ function inspectPrint(id){
   const which=chapters.length>1?'どちらかの結末':first.id.endsWith('_victory')?'勝利の結末':'敗北の結末';
   tip.textContent=r.display+' を最終夜の相手に選び、'+which+'を読み終えると開放。';
  }else if(first.kind==='invitation'){
-  tip.textContent='5人との交流公演を終え、'+r.display+' の日常3話と招待を読み終えると開放。';
+  tip.textContent=displayName(r.id)+'の第3話を読み、続いて招待状を読むと開放。';
  }else if(first.kind==='introduction'){
-  const prior=Object.keys(first.gate.performed||{})[0];
-  const name=prior==='felix'?'フェリクス':route(prior)?.name;
-  tip.textContent=(name?name+' と交流公演を行い、':'')+r.display+' との出会いを読み終えると開放。';
+  tip.textContent='共通序章のあと、'+displayName(r.id)+'の序章「'+first.title+'」を読むと開放。';
  }else{
-  tip.textContent=r.display+' と音楽祭で'+(r.dailyScenes.indexOf(first.id)+1)+'回対戦し、前の話から順に「'+first.title+'」まで読むと開放。';
+  tip.textContent=r.display+' と音楽祭で'+(r.dailyScenes.indexOf(first.id)+1)+'回クリアし、前の話から順に「'+first.title+'」まで読むと開放。';
  }
 }
 function showPrint(pic,fromStory=false,clean=fromStory){
@@ -795,9 +899,10 @@ function revisit(id){
  viewer=null;read(id,true);storyRun.albumId=pic.id;
 }
 function exitScene(){
- const id=storyRun?.albumId;
+ const id=storyRun?.albumId,book=storyRun?.fromBook;
  storyRun=null;
- if(id)renderAlbum(id);else festival();
+ if(id)renderAlbum(id);
+ else{festival();if(book)journal(book.id,book.tab)}
 }
 function albumKeys(e){
  if(screen==='still'){
@@ -893,16 +998,6 @@ function titleScreen(){
  $('#soundGate').hidden=soundEnabled;$('#titleChoices').hidden=!soundEnabled;syncBed();
 }
 function beginStory(){festival();if(!seen('prologue')){read('prologue');if(progress.name==='PLAYER')open('name')}}
-function nextGoal(){
- const unread=catalog.routes.find(r=>r.endings.some(id=>unlocked(id)&&!seen(id)));
- if(unread)return button('結末　'+unread.display+'　›','read','gold',unread.endings.find(id=>unlocked(id)&&!seen(id)));
- if(towerReady())return button('時計塔の公演　›','towerStart','gold');
- const next=catalog.routes.filter(r=>!r.endings.some(seen)).sort((a,b)=>progress.routes[b.id].performances-progress.routes[a.id].performances)[0];
- if(seen(next.invitation))return button('最終夜　'+next.display+'　›','finale','gold',next.id);
- if(unlocked(next.invitation))return button('招待状　'+next.display+'　›','read','gold',next.invitation);
- const daily=next.dailyScenes.find(id=>unlocked(id)&&!seen(id));
- return daily?button('日常　'+next.display+'　›','read','gold',daily):button('再戦　'+next.display+'　›','duel','gold',next.id);
-}
 function salon(from){
  if(screen==='salon')return;
  salonBack=from||screen;
@@ -1243,6 +1338,7 @@ function hideModal(){
 }
 function back(){if(modal==='tune'){stopTune();open('settings');return}if(modal==='pause')start(run.demo,true);else if(modal==='paused-settings')open('pause');else hideModal()}
 function open(id){
+ shade.dataset.journal='';
  if(!modal)previousFocus=document.activeElement;panel.replaceChildren();panel.parentElement?.scrollTo?.(0,0);
  if(id==='settings'&&modal==='pause')id='paused-settings';
  modal=id;shade.hidden=false;$('.screen:not([hidden])').setAttribute('inert','');
@@ -1255,7 +1351,7 @@ function open(id){
   <p><b>２</b>　尾の長い宝石は、尾が消えるまで押し続けよう。<br>　　 金の印は左右同時押し。EASY では同時押しは出ないよ。</p>
   <p><b>３</b>　判定は PERFECT、GREAT、GOOD、MISS の4段階。<br>　　 成功を重ねて FEVER！　得点が目標に届けば勝利。</p>
   <p><b>目標</b>　EASY　620,000 点　／　NORMAL　800,000 点</p>
-  <div class="hint">物語は「音楽祭」から。負けても完奏すれば進めます。自由演奏でもフルコンボで衣装を獲得。お手本は記録されません。右上の一時停止か Esc で休憩できます。</div></div><button class="gold" data-do="back">閉じる</button>`;
+  <div class="hint">物語は「音楽祭」から。達成ごとにその相手の次の話が開きます。最終夜は勝敗で結末が変わります。自由演奏・お手本では物語は進みません。</div></div><button class="gold" data-do="back">閉じる</button>`;
  }else if(id==='name'){
   panel.innerHTML='<input id="nameEdit" maxlength="10" type="text" autocomplete="off" aria-label="名前" placeholder="PLAYER"><div class="hint">10文字まで。名前と記録はこのブラウザ内に保存します。</div><button class="gold" data-do="saveName">決定</button>';
   const e=$('#nameEdit');e.value=settings.name==='PLAYER'?'':settings.name;e.focus();e.select();return;
@@ -1421,11 +1517,12 @@ function loop(clock){
    drawMini($('#resultMotion'),key,Math.min(elapsed%(d+1100),d-1));
   }
  }
- if((modal==='profile'||screen==='gallery')&&
+ const showMini=(modal==='profile'||modal==='route')&&bookTab==='profile'&&$('#mini');
+ if((showMini||screen==='gallery')&&
     (clock-lastMini>=32||(!settings.lite&&instruments.has(images.id)))){
   lastMini=clock;
-  if(modal==='profile'){
-   greeting($('#mini'),clock-profileStart);
+  if(showMini){
+   greeting(showMini,clock-profileStart);
   }else drawMini($('#galleryViewer canvas'),selectedMotion,Math.max(0,clock-motionStart));
  }
  if(screen==='game'){

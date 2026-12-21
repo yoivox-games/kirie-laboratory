@@ -77,7 +77,7 @@
 :is(#story,#still)[data-art="elio-choice"] { --crop-y:10%; }
 :is(#story,#still)[data-art="elio-pride"] { --crop-y:11%; }
 :is(#story,#still)[data-art="elio-book"] { --crop-y:24%; }
-:is(#story,#still)[data-art="elio-public-duet"] { --crop-y:2%; }
+:is(#story,#still)[data-art="elio-public-duet"] { --crop-y:49%; --crop-x:55%; }
 :is(#story,#still)[data-art="elio-farewell"] { --crop-y:20%; }
 /* Keep the title out of the central performance area. */
 #app #story.illustrated h2,
@@ -94,30 +94,29 @@
  text-shadow:0 2rem 5rem #02061f,0 0 13rem #000;
 }
 #app #printTools .bookTop .back { min-width:160rem; }
-/* The full-screen menu posters have their own lighting and background.
-   Story art uses transparent cutouts. Keep hair below the header and
-   fingertips above the dialogue panel at 625 / 900 on every aspect ratio. */
-#story #storyCast img[data-look^="stage-"] {
- -webkit-mask-image:linear-gradient(#000 75%,transparent 96%);
- mask-image:linear-gradient(#000 75%,transparent 96%);
+/* Equal painted head size, independent of each PNG's transparent padding.
+   Hairline to chin is about 280 of the stage's 900 units. Keep the name
+   strip clear and the left / right marks identical in two-person scenes. */
+#story #storyCast {
+ -webkit-mask-image:linear-gradient(#000 73%,transparent 94%);
+ mask-image:linear-gradient(#000 73%,transparent 94%);
 }
-#story #storyCast img[data-look="stage-felix"] { top:14%; height:81%; left:68%; }
-#story #storyCast img[data-look="stage-jin"] { top:14%; height:82%; left:69%; }
-#story #storyCast img[data-look="stage-ritsu"] { top:14%; height:79%; left:68%; }
-#story #storyCast img[data-look="stage-noel"] { top:14%; height:93%; left:69%; }
-#story #storyCast img[data-look="stage-elio"] { top:14%; height:91%; left:69%; }
-/* Dialogue and pairs retain their individual outfits. The template controls
-   left and right positions for the two-person scenes. */
-#story #storyCast img[data-look="jin"] { top:13%; height:135%; }
-#story #storyCast img[data-look="ritsu"] { top:13%; height:140%; }
-#story #storyCast img[data-look="noel"] { top:8%; height:134%; }
-#story #storyCast img[data-look="elio"] { top:8%; height:134%; }
-#story #storyCast img[data-look="elio-private"] {
- top:7%; height:140%;
- -webkit-mask-image:none;
- mask-image:none;
-}
-#story #storyCast img[data-look^="felix"] { top:14.5%; height:110%; }
+#story #storyCast img[data-look="stage-felix"] { top:14%; height:94%; left:68%; }
+#story #storyCast img[data-look="stage-jin"] { top:14%; height:90%; left:69%; }
+#story #storyCast img[data-look="stage-ritsu"] { top:14%; height:80%; left:68%; }
+#story #storyCast img[data-look="stage-noel"] { top:14%; height:97%; left:69%; }
+#story #storyCast img[data-look="stage-elio"] { top:14%; height:88%; left:69%; }
+#story #storyCast img[data-look="jin"] { top:15%; height:132%; }
+#story #storyCast img[data-look="ritsu"] { top:12.5%; height:121%; }
+#story #storyCast img[data-look="noel"] { top:9%; height:128%; }
+#story #storyCast img[data-look="elio"] { top:8.5%; height:121%; }
+#story #storyCast img[data-look="elio-private"] { top:7.5%; height:118%; }
+#story #storyCast img[data-look="felix"] { top:14.5%; height:89%; }
+#story #storyCast img[data-look="felix-arcade"] { top:14%; height:91%; }
+#story #storyCast img[data-look="felix-coat"] { top:14%; height:94%; }
+#story #storyCast img[data-look="felix-coat-shy"] { top:14%; height:94%; }
+#story #storyCast img[data-look="felix-knit"] { top:13.5%; height:87%; }
+#story #storyCast img[data-look="felix-knit-upset"] { top:13.5%; height:87%; }
 #story #storyCast img[data-look^="felix"]:only-child {
  left:clamp(67%, 54% + 244rem, 72%);
 }
@@ -159,3 +158,75 @@
  letter-spacing:.06em;
  color:#ffedca;
 }
+
+/* Festival navigation and the artist's journal, measured on the 900-unit stage. */
+#festival #nextShow { display:grid; grid-template-columns:1fr 1.9fr 1fr; gap:20rem; }
+#festival #nextShow button { width:100%; max-width:none; min-width:0; margin:0; padding:0 15rem; letter-spacing:.045em; }
+#festival #nextShow .secondary { font-size:27rem; background:#08122fdf; }
+#festival #nextShow .gold { font-size:min(2.04cqw,32rem); padding:0 40rem; }
+#festival .routeCard span { font-size:min(1.69cqw,26rem); color:#fff2ce; }
+#home .rival::after {
+ content:"ライバル手帳　›"; margin:12rem auto 0; border:1.5rem solid #ddbe7a;
+ padding:8rem 26rem; background:#08132ee6; font:700 23rem var(--sans); color:#ffe1a1;
+ letter-spacing:.12em;
+}
+#result #postAction[data-chapter]:not([data-chapter=""]) {
+ background:linear-gradient(155deg,#ffeebc,#ecbe6d 68%,#ffe9ac); color:#191127;
+ font-size:min(2cqw,31rem); height:86rem; width:40%; text-shadow:none;
+ box-shadow:inset 0 0 0 5rem #ffe7a4,inset 0 0 0 7rem #986925,0 5rem 25rem #0208207a;
+}
+#app #shade[data-journal]:not([data-journal=""]) .panel {
+ width:min(1240rem,88cqw); max-height:90%; padding:28rem 48rem 34rem; overflow-x:hidden; overflow-y:auto;
+ background:radial-gradient(ellipse at 50% -60%,#2d4975,transparent 80%),linear-gradient(125deg,#0f203d,#060d23);
+}
+#shade[data-journal]:not([data-journal=""]) #panelTitle {
+ display:flex; align-items:center; gap:30rem; margin-bottom:16rem; font-size:36rem; letter-spacing:.08em;
+}
+#shade .journalArrow { width:74rem; height:69rem; font-size:50rem; color:#ffdc95; border:1rem solid #d4ae6f73; }
+#body .journalTabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-bottom:1.5rem solid #c0d3ee4d; }
+#body .bookTab {
+ height:72rem; font:600 27rem var(--sans); color:#bdcde6; letter-spacing:.045em;
+ border-bottom:4rem solid transparent;
+}
+#body .bookTab[aria-pressed=true] {
+ color:#ffe39f; background:linear-gradient(transparent,#ce9b4530); border-color:#f6ce79;
+}
+#body .journalNext {
+ display:grid; grid-template-columns:1.5fr 1fr; align-items:center; gap:14rem; padding:13rem 22rem;
+ margin:16rem 0; min-height:109rem; background:linear-gradient(95deg,#203c61,#19294d);
+ border-left:4rem solid #f2d68f;
+}
+#body .journalNext > div { min-width:0; }
+#body .journalNext small,#body .journalNext strong { display:block; }
+#body .journalNext small { color:#bceafb; font:600 23rem/1.35 var(--sans); }
+#body .journalNext strong { color:#fff4d9; font:700 31rem/1.42 var(--serif); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+#app #body .journalNext .gold { font-size:28rem; padding:0 16rem; letter-spacing:.04em; height:78rem; }
+#app #body .journalNext .gold::after { display:none; }
+#app #body .journalRows {
+ width:100%; height:399rem; max-height:none; padding:0 10rem 0 0; gap:0;
+ scrollbar-width:thin; scrollbar-color:#d3b67b #101d36;
+}
+#body .chapterRow {
+ display:grid; grid-template-columns:205rem 1fr 156rem; width:100%; gap:16rem;
+ min-height:83rem; padding:0 20rem; border-bottom:1rem solid #b8cdea38;
+ text-align:left; font:600 27rem var(--serif); color:#fffaed;
+}
+#body .chapterRow b { color:#ffde96; letter-spacing:.05em; font:600 26rem var(--sans); }
+#body .chapterRow em { font:600 24rem var(--sans); text-align:right; color:#c5d7ef; }
+#body .chapterRow[data-status=new] { background:#7fdffe0e; }
+#body .chapterRow[data-status=new] em { color:#91efff; }
+#body .chapterRow:disabled { opacity:1; }
+#body .chapterRow:disabled :is(b,span,em) { color:#9aabc4; font:500 25rem var(--sans); }
+#body .chapterRow:enabled:hover { background:#9dbffa1f; }
+#app #body .journalRows .secondary { margin-top:12rem; font-size:27rem; }
+#shade[data-journal=pairs] .chapterRow { grid-template-columns:350rem 1fr 144rem; min-height:94rem; }
+#body .journalTip { color:#cee7ff; margin:14rem 18rem 24rem; font:500 26rem/1.48 var(--sans); }
+#body .journalProfile { display:grid; grid-template-columns:268rem 1fr; align-items:center; gap:26rem; padding:6rem 12rem; min-height:318rem; }
+#body .journalProfile :is(canvas,img) { width:268rem; height:268rem; object-fit:contain; }
+#body .journalProfile img { object-fit:cover; object-position:50% 17%; border:2rem solid #dcb779; }
+#body .journalProfile h3 { margin:0; font:700 31rem/1.4 var(--serif); color:#ffdf9d; }
+#body .journalProfile small { font-size:23rem; color:#bde7ff; }
+#body .journalProfile p { margin:11rem 0; font:500 25rem/1.5 var(--serif); }
+#body .journalProfile section div { color:#ffe6ad; font:600 23rem/1.52 var(--sans); }
+#body .journalFree { width:100%; font-size:25rem; border:1rem solid #d9b97780; height:65rem; margin-top:9rem; }
+#body .memoryHeading { margin:18rem 0 5rem; color:#ffdf9d; font:700 26rem var(--serif); text-align:center; }

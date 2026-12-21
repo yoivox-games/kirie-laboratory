@@ -114,7 +114,7 @@ function createCampaign(catalog, scenes) {
   const needScene=id=>{if(!sceneMap.has(id))throw Error('Unknown scene');return sceneMap.get(id)};
   const unique=a=>Array.isArray(a)&&new Set(a).size===a.length;
   const shortString=s=>typeof s==='string'&&s.length>0&&s.length<=160;
-  const defaultRoute=()=>({performances:0,wins:0,fullCombos:0,best:{easy:0,normal:0}});
+  const defaultRoute=()=>({performances:0,episodeMarks:0,wins:0,fullCombos:0,best:{easy:0,normal:0}});
 
   function initial(name='PLAYER') {
     return {version:1,name:typeof name==='string'?name.trim().slice(0,10)||'PLAYER':'PLAYER',
@@ -124,14 +124,32 @@ function createCampaign(catalog, scenes) {
   function allIntroductions(s) {
     return catalog.routes.every(r=>s.readScenes.includes(r.introduction)&&s.routes[r.id].performances>=1);
   }
+  // Through 1.9.8 completed performances already granted chapter access.
+  // Respect that credit once. A new failure never increments it or counts as a win.
+  function marks(s,id){
+    const r=s.routes[id];
+    return r.episodeMarks??Math.min(needRoute(id).dailyScenes.length,r.performances);
+  }
   function gate(s,g={}) {
     if(g.read&&!g.read.every(id=>s.readScenes.includes(id)))return false;
     if(g.performed&&!Object.entries(g.performed).every(([id,n])=>s.routes[id]?.performances>=n))return false;
+    if(g.cleared&&!Object.entries(g.cleared).every(([id,n])=>marks(s,id)>=n))return false;
     if(g.allIntroductions&&!allIntroductions(s))return false;
     if(g.ending&&!s.unlockedEndings.includes(g.ending))return false;
     return true;
   }
   function sceneAvailable(s,id) {return gate(s,needScene(id).gate)}
+  function nextChapter(s,id){
+    const r=needRoute(id),read=key=>s.readScenes.includes(key);
+    if(!read('prologue'))return {action:'read',scene:'prologue'};
+    if(!read(r.introduction))return {action:'read',scene:r.introduction};
+    const ending=r.endings.find(key=>!read(key)&&sceneAvailable(s,key));
+    if(ending)return {action:'read',scene:ending};
+    const episode=r.dailyScenes.find(key=>!read(key));
+    if(episode)return {action:sceneAvailable(s,episode)?'read':'duel',scene:episode};
+    if(!read(r.invitation))return {action:'read',scene:r.invitation};
+    return {action:r.endings.some(read)?'encore':'finale'};
+  }
   function relationship(s,id) {
     const r=needRoute(id),n=s.routes[id].performances;
     if(r.endings.some(e=>s.readScenes.includes(e)))return 5;
@@ -163,13 +181,16 @@ function createCampaign(catalog, scenes) {
       chosen[id+'.'+page.id]=value;
     }
     const next=copy(s);
-    if(!next.readScenes.includes(id))next.readScenes.push(id);
+    if(!next.readScenes.includes(id)){
+      next.readScenes.push(id);
+      if(scene.rival)next.activeRoute=scene.rival;
+    }
     Object.assign(next.choices,chosen);
     return next;
   }
   function canEnterFinale(s,id) {
     const r=needRoute(id);
-    return allIntroductions(s)&&r.dailyScenes.every(e=>s.readScenes.includes(e))&&s.readScenes.includes(r.invitation);
+    return r.dailyScenes.every(e=>s.readScenes.includes(e))&&s.readScenes.includes(r.invitation);
   }
   function beginFinale(s,id) {
     if(!canEnterFinale(s,id))throw Error('Finale is locked');
@@ -186,6 +207,8 @@ function createCampaign(catalog, scenes) {
     if(!s.readScenes.includes(needRoute(rival).introduction))throw Error('Introduction has not been read');
     if(phase==='finale'&&s.pendingFinale!==rival)throw Error('Finale rival does not match');
     const next=copy(s),r=next.routes[rival],win=score>=catalog.targets[level];
+    next.activeRoute=rival;
+    r.episodeMarks=Math.min(needRoute(rival).dailyScenes.length,marks(s,rival)+Number(win&&phase==='challenge'));
     r.performances++;if(win)r.wins++;if(fullCombo)r.fullCombos++;
     r.best[level]=Math.max(r.best[level],score);
     next.processedResults.push(id);
@@ -198,9 +221,11 @@ function createCampaign(catalog, scenes) {
   }
   function validate(s) {
     if(!s||s.version!==1||typeof s.name!=='string'||s.name.length>10||!s.name.trim())throw Error('Unsupported or invalid save');
+    if(s.activeRoute!==undefined&&!routes.has(s.activeRoute))throw Error('Unknown active route');
     if(!s.routes||Object.keys(s.routes).length!==routes.size)throw Error('Invalid rival records');
     for(const id of routes.keys()){
       const r=s.routes[id];
+      if(r&&r.episodeMarks!==undefined&&!validInt(r.episodeMarks,Math.min(r.performances,needRoute(id).dailyScenes.length)))throw Error('Invalid episode count');
       if(!r||!validInt(r.performances)||!validInt(r.wins)||!validInt(r.fullCombos)||
         r.wins>r.performances||r.fullCombos>r.performances||!r.best||
         !levels.every(k=>validInt(r.best[k])))throw Error('Invalid performance records');
@@ -246,7 +271,7 @@ function createCampaign(catalog, scenes) {
     if(next.name==='PLAYER'&&typeof legacy.name==='string'&&legacy.name.trim())next.name=legacy.name.trim().slice(0,10);
     next.legacyImported=true;return next;
   }
-  return {initial,allIntroductions,sceneAvailable,relationship,availableTracks,titles,readScene,
+  return {initial,allIntroductions,marks,nextChapter,sceneAvailable,relationship,availableTracks,titles,readScene,
     canEnterFinale,beginFinale,cancelFinale,recordResult,validate,encodeSave,decodeSave,importLegacy};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={createCampaign};
