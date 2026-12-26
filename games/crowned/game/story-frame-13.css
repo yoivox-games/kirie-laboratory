@@ -165,11 +165,37 @@
 #festival #nextShow .secondary { font-size:27rem; background:#08122fdf; }
 #festival #nextShow .gold { font-size:min(2.04cqw,32rem); padding:0 40rem; }
 #festival .routeCard span { font-size:min(1.69cqw,26rem); color:#fff2ce; }
-#home .rival::after {
- content:"ライバル手帳　›"; margin:12rem auto 0; border:1.5rem solid #ddbe7a;
- padding:8rem 26rem; background:#08132ee6; font:700 23rem var(--sans); color:#ffe1a1;
- letter-spacing:.12em;
+#app #home .rival {
+ left:2%; width:29%; align-items:center; bottom:46rem;
+ background:linear-gradient(transparent,#060e24c9 36%,#070f25e0 74%,transparent);
 }
+#app #home .rival .signature {
+ font-size:min(2.6cqw,44rem); padding:4rem 0 8rem; margin:0; white-space:nowrap;
+}
+#app #home .rival .jname { font-size:min(1.43cqw,24rem); letter-spacing:1rem; }
+#app #home .rival::after {
+ content:"ライバル手帳　›"; margin:13rem auto 0; border:1.5rem solid #ddbe7a;
+ display:grid; place-items:center; width:318rem; height:68rem;
+ background:linear-gradient(160deg,#172548,#08132e); font:700 25rem var(--sans);
+ color:#ffe1a1; letter-spacing:.1em;
+}
+/* Separate hit areas even if the name wraps. The profile grows upwards. */
+#app #home #swap:not([hidden]) + .rival { bottom:158rem; }
+#app #home #swap {
+ left:calc(16.5% - 160rem); right:auto; bottom:46rem;
+ width:320rem; height:96rem; padding:0; gap:13rem; font-size:26rem;
+ z-index:1; pointer-events:auto; touch-action:manipulation; white-space:nowrap;
+ background:linear-gradient(160deg,#0a4151,#081b31); color:#c2ffed;
+ box-shadow:inset 0 0 0 2rem #7bdec7,0 4rem 13rem #0007;
+}
+#app #home #swap:disabled {
+ flex-direction:column; gap:3rem; opacity:1; color:#ffe5a8; font-size:25rem;
+ background:#09162bed; box-shadow:inset 0 0 0 2rem #b79858; letter-spacing:.03em;
+}
+#app #home #swap:disabled::after {
+ content:"エリオの結末を1つ読む"; color:#fff5dd; font:600 22rem/1.3 var(--sans);
+}
+#app #home #swap:enabled::before { content:"⇄"; font:600 32rem/1 var(--sans); }
 #result #postAction[data-chapter]:not([data-chapter=""]) {
  background:linear-gradient(155deg,#ffeebc,#ecbe6d 68%,#ffe9ac); color:#191127;
  font-size:min(2cqw,31rem); height:86rem; width:40%; text-shadow:none;
@@ -222,8 +248,11 @@
 #shade[data-journal=pairs] .chapterRow { grid-template-columns:350rem 1fr 144rem; min-height:94rem; }
 #body .journalTip { color:#cee7ff; margin:14rem 18rem 24rem; font:500 26rem/1.48 var(--sans); }
 #body .journalProfile { display:grid; grid-template-columns:268rem 1fr; align-items:center; gap:26rem; padding:6rem 12rem; min-height:318rem; }
-#body .journalProfile :is(canvas,img) { width:268rem; height:268rem; object-fit:contain; }
-#body .journalProfile img { object-fit:cover; object-position:50% 17%; border:2rem solid #dcb779; }
+#body .journalProfile img {
+ display:block; width:268rem; height:302rem; object-fit:cover; object-position:50% top;
+ border:2rem solid #dcb779; box-shadow:0 0 0 5rem #0e1831,0 0 0 6rem #dcb77975;
+}
+#body .journalProfile img[data-look="ritsu"] { object-position:50% 16%; }
 #body .journalProfile h3 { margin:0; font:700 31rem/1.4 var(--serif); color:#ffdf9d; }
 #body .journalProfile small { font-size:23rem; color:#bde7ff; }
 #body .journalProfile p { margin:11rem 0; font:500 25rem/1.5 var(--serif); }

@@ -179,6 +179,10 @@ $('#loadFile').onchange=async e=>{
 const route=id=>catalog.routes.find(r=>r.id===id);
 const sceneBy=id=>scenes.find(s=>s.id===id);
 const seen=id=>progress.readScenes.includes(id);
+// Derive this from the loaded save. A finale result alone is not a read ending.
+const privateElioOpen=()=>route('elio').endings.some(seen);
+const canChooseLook=id=>id!=='elio-private'||privateElioOpen();
+const playableLooks=()=>Object.keys(artists).filter(canChooseLook);
 const unlocked=id=>story.sceneAvailable(progress,id);
 const placeNames={belford:'星時計音楽堂',warehouse:'赤煉瓦倉庫',station:'旧駅舎ホール',glasshouse:'月光温室',velvet:'翠の歌劇場'};
 const english={felix:'FELIX',jin:'Jin Fuwa',ritsu:'Ritsu Sakaki',noel:'Noel Weiss',elio:'Elio Bernardi'};
@@ -191,7 +195,7 @@ const bios={
 };
 const appearanceId=(id,look)=>id==='elio'&&look==='private'?'elio-private':id;
 let current='felix',activeTrack='felix_challenge',phase='free',returnTo='home',storyRun=null,nextResult=null,performId='';
-let selectedMotion='play',motionStart=0,artReady,artSerial=0,profileStart=0;
+let selectedMotion='play',motionStart=0,artReady,artSerial=0;
 const who=()=>atTower()?guest:route(artists[current].rival);
 const track=()=>isGuestTrack()?special.medley:tracks[activeTrack];
 const talk=()=>atTower()?guestTalk:current==='elio-private'?banter.elio.variants.private:banter[who().id];
@@ -216,11 +220,13 @@ function addChips(node,ids,cmd){
  }
 }
 function scenery(place){$('#scenery').style.backgroundImage='url("'+DATA.art[place]+'")'}
-function select(look,trackId){
+function select(look,trackId,{keepPreview=false,scripted=false}={}){
+ // Story cues may show his private face before it becomes a playable look.
+ if(!scripted&&!canChooseLook(look))look='elio';
  const a=artistFor(look),r=look==='august'?guest:route(a.rival),id=trackId||r.challengeTrack;
  const chosen=trackBy(id);
  if(!chosen||(look==='august'&&(!towerReady()||id!=='clocktower'))||(phase!=='free'&&look!=='august'&&chosen.rival!==r.id))throw Error('Unknown track');
- stopListen();
+ if(!keepPreview||activeTrack!==id)stopListen();
  if(activeTrack!==id)decoded=null;
  current=look;activeTrack=id;DATA.song=track().song;
  const stamp=++artSerial;
@@ -253,7 +259,11 @@ function select(look,trackId){
  const hall=new Image();hall.src=DATA.art[place];toLoad.push(hall);
  artReady=Promise.all(toLoad.map(p=>p.decode().catch(()=>{if(!p.naturalWidth)throw Error('Image not ready')}))).then(()=>stamp===artSerial,()=>false);
  stage.setAttribute('aria-label',actorTitle()+'と演奏する4レーン');
- $('#swap').hidden=r.id!=='elio';$('#swap').textContent=look==='elio'?'裏のエリオへ':'通常のエリオへ';
+ const swap=$('#swap');
+ swap.hidden=r.id!=='elio';
+ swap.disabled=!privateElioOpen();
+ swap.textContent=swap.disabled?'裏エリオ　未解放':look==='elio'?'裏のエリオへ':'通常のエリオへ';
+ swap.setAttribute('aria-label',swap.disabled?'エリオの結末を1つ読むと裏エリオを解放':swap.textContent);
  $('.rival').setAttribute('aria-label',actorTitle()+'のライバル手帳を開く');
  $('.mini').innerHTML=(phase==='free'&&returnTo==='home'?'PLAYER':'RIVAL')+' <i></i> '+r.instrument.toUpperCase();
  $('.signature').textContent=atTower()?'August Bell':english[r.id];$('.jname').firstChild.textContent=actorTitle()+' ';
@@ -286,6 +296,7 @@ const galleryActions={
 };
 function gallery(){
  stopListen();hideModal();phase='free';returnTo='gallery';
+ addChips($('#looks'),playableLooks(),'look');
  select(current,activeTrack);view('gallery');move(galleryActions[current]?'select':'play');
 }
 function move(key){
@@ -310,7 +321,7 @@ function drawMini(cell,key,ms){
 }
 function boot(){
  restore();
- addChips($('#roster'),catalog.rivalOrder,'pick');addChips($('#looks'),Object.keys(artists),'look');
+ addChips($('#roster'),catalog.rivalOrder,'pick');addChips($('#looks'),playableLooks(),'look');
  for(const k of ['idle','play','miss','success','fever','full_combo','entrance','clear','game_over','select','long_idle','fever_pose'])
   $('#moves').appendChild(button(artists.jin.motion.animations[k].label,'move','secondary',k));
  const choose=button('選曲  ›','songs','chooseSong');$('.track').appendChild(choose);
@@ -491,10 +502,12 @@ function drawJournal(){
  lead.append(info,button(step.label+'　›',step.action,'gold',step.value));
  panel.appendChild(lead);
  if(bookTab==='profile'){
-  const alt=id==='elio'&&current==='elio-private';
+  const alt=id==='elio'&&current==='elio-private'&&privateElioOpen();
   const bio=id==='felix'&&!seen('felix_invitation')?[bios.felix[0],'気品と自信にあふれる、若き天才ヴァイオリニスト。舞台ではFELIXと名乗る。','自由な即興と勝負が好き。寮では黒猫マエストロの世話をしている。']:bios[id];
-  const profile=document.createElement('div');profile.className='journalProfile';profileStart=performance.now();
-  const art=images.id===(alt?'elio-private':id)?'<canvas id="mini" width="420" height="420"></canvas>':'<img alt="" src="'+artists[id].hero+'">';
+  const profile=document.createElement('div');profile.className='journalProfile';
+  // The profile belongs to this page, independent of the loaded stage sprites.
+  const look=alt?'elio-private':id;
+  const art='<img data-look="'+look+'" alt="'+displayName(id)+(alt?'（裏）':'')+'" src="'+artists[look].hero+'">';
   const best=Math.max(...Object.values(stats.best)),bond=catalog.relationshipLabels[story.relationship(progress,id)];
   const titles=story.titles(progress,id).map(t=>t.text);
   profile.innerHTML=art+'<section><h3>'+knownName(r)+(alt?'　素顔':'')+'</h3><small>'+r.age+'歳　／　'+bio[0]+'　／　'+placeNames[r.stage]+'</small>'+
@@ -610,7 +623,7 @@ function page(){
  const show=focus&&artists[focus];
  if(show){
   const look=appearanceId(focus,state.look);
-  if(current!==look||images.gala)select(look);
+  if(current!==look||images.gala)select(look,undefined,{scripted:true});
  }
  scenery(state.place);
  castPage(state,focus);
@@ -647,7 +660,9 @@ function advance(value){
   return;
  }
  const opening=prints.filter(pic=>pic.at[scene.id]&&!owned(pic));
+ const unlocking=scene.rival==='elio'&&scene.kind==='ending'&&!privateElioOpen();
  progress=story.readScene(progress,scene.id,state.selections);save();
+ if(unlocking&&privateElioOpen())notice('裏エリオを解放しました。自由演奏で選べます');
  if(state.albumId&&scene.kind!=='ending'){renderAlbum(state.albumId);return}
  if(opening.length&&scene.kind!=='ending')notice('イベントCGを開放　'+(opening.length===1?'「'+opening[0].title+'」':opening.length+'枚'));
  if(scene.kind==='introduction')return duel(scene.rival);
@@ -717,9 +732,12 @@ function confirmLoad(){
  save();hideModal();phase='free';returnTo='home';select('felix');if(screen==='overture')titleScreen();notice('記録を読み込みました');
 }
 const navigation={
- pick,swap:()=>select(current==='elio'?'elio-private':'elio',activeTrack),
+ pick,swap(){
+  if(!privateElioOpen()||(current!=='elio'&&current!=='elio-private'))return;
+  select(current==='elio'?'elio-private':'elio',activeTrack,{keepPreview:true});
+ },
  track(id){hideModal();select(current,id)},
- gallery,move,look(id){select(id);move(selectedMotion)},
+ gallery,move,look(id){if(!canChooseLook(id))return;select(id);move(selectedMotion)},
  festival,visit,journal,switchBook,bookTab:key=>journal(bookId,key),duel,finale:id=>duel(id,true),encore,exitScene,
  album:openAlbum,turnAlbum,leaveAlbum,inspect:inspectPrint,peek,cleanView,cycle:cyclePrint,closePrint,revisit,
  read,recall:id=>read(id,true),advance:()=>advance(),choose:advance,
@@ -957,7 +975,7 @@ function bonuses(){
 }
 function fcOpen(look){
  const rival=artists[look]?.rival;
- if(!rival)return false;
+ if(!rival||!canChooseLook(look))return false;
  return progress.routes[rival].fullCombos>0||bonuses().costumes.includes(rival)
   ||Object.entries(freeBest).some(([key,s])=>key.startsWith(rival+'_')&&!key.includes('__')&&s===1000000);
 }
@@ -1015,7 +1033,7 @@ function salon(from){
   const available=fcOpen(id);
   const tile=button('','seeCard','rewardTile',id);
   const img=document.createElement('img'),label=document.createElement('span'),name=document.createElement('b');
-  img.alt='';img.src=available?card.src:artists[id].hero;
+  img.alt='';img.src=available?card.src:artists[canChooseLook(id)?id:'elio'].hero;
   tile.dataset.lock=available?'no':'yes';
   name.textContent=id==='elio-private'?'ELIO II':route(artists[id].rival).display;
   label.textContent=available?(equipped(id)?'◆　':'')+card.name:'未開放';
@@ -1023,9 +1041,13 @@ function salon(from){
   if(available)count++;
  }
  $('#rewardCount').textContent=frameNoText(count)+' / 06';
- $('#rewardTip').textContent=count===6?'衣装を選ぶと、自由演奏の立ち絵を切り替えられます。':'本人の曲でフルコンボすると開放。EASYでもOK。エリオは一度で2着。';
+ $('#rewardTip').textContent=count===6?'衣装を選ぶと、自由演奏の立ち絵を切り替えられます。':'本人の曲でフルコンボすると開放。裏エリオはエリオの結末も1つ読もう。';
 }
 function showCard(id){
+ if(!canChooseLook(id)){
+  $('#rewardTip').textContent='エリオの結末を1つ読むと裏エリオを解放。衣装にはエリオの曲のフルコンボも必要です。';
+  return;
+ }
  if(!special.cards[id]||!fcOpen(id)){
   $('#rewardTip').textContent=knownName(route(artists[id].rival))+' の曲で、MISSなしで最後まで演奏しよう。お手本は対象外です。';
   return;
@@ -1242,8 +1264,9 @@ function unlockHint(t){
 function enterCharacters(){
  stopListen();hideModal();storyRun=null;phase='free';returnTo='home';
  if(atTower())select('felix');
+ if(!canChooseLook(current))select('elio');
  view('character');scenery('city');
- addChips($('#characterRoster'),Object.keys(artists),'characterPick');
+ addChips($('#characterRoster'),playableLooks(),'characterPick');
  showCharacter();
 }
 function showCharacter(){
@@ -1265,7 +1288,7 @@ function showCharacter(){
  for(const b of $$('#characterRoster button'))b.setAttribute('aria-pressed',String(b.dataset.value===current));
 }
 function characterPick(id){
- if(!artists[id])return;
+ if(!artists[id]||!canChooseLook(id))return;
  select(id);showCharacter();scenery('city');
 }
 function confirmCharacter(){
@@ -1315,7 +1338,7 @@ function queuePreview(){
 function freeKeys(e){
  if(screen==='character'){
   if(['ArrowLeft','ArrowRight'].includes(e.code)){
-   const ids=Object.keys(artists),n=ids.indexOf(current),d=e.code==='ArrowLeft'?-1:1;
+   const ids=playableLooks(),n=ids.indexOf(current),d=e.code==='ArrowLeft'?-1:1;
    characterPick(ids[(n+d+ids.length)%ids.length]);return true;
   }
   if(e.code==='Enter'&&document.activeElement?.tagName!=='BUTTON'){confirmCharacter();return true}
@@ -1524,13 +1547,9 @@ function loop(clock){
    drawMini($('#resultMotion'),key,Math.min(elapsed%(d+1100),d-1));
   }
  }
- const showMini=(modal==='profile'||modal==='route')&&bookTab==='profile'&&$('#mini');
- if((showMini||screen==='gallery')&&
-    (clock-lastMini>=32||(!settings.lite&&instruments.has(images.id)))){
+ if(screen==='gallery'&&(clock-lastMini>=32||(!settings.lite&&instruments.has(images.id)))){
   lastMini=clock;
-  if(showMini){
-   greeting(showMini,clock-profileStart);
-  }else drawMini($('#galleryViewer canvas'),selectedMotion,Math.max(0,clock-motionStart));
+  drawMini($('#galleryViewer canvas'),selectedMotion,Math.max(0,clock-motionStart));
  }
  if(screen==='game'){
   if(!run)return;
