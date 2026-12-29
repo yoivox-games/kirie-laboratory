@@ -160,7 +160,7 @@ function save(){
  }catch{notice('記録を保存できませんでした')}
 }
 function saveFile(){
- const raw=unreadable||JSON.stringify({game:'CROWNED',version:1,progress,options:validatedSettings(settings),freeBest});
+ const raw=unreadable||JSON.stringify({game:'CROWNED',version:1,progress,options:validatedSettings(settings),freeBest,reading:[...reading]});
  const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
  link.download=unreadable?'CROWNED-original.json':'CROWNED-save.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),4000);
 }
@@ -172,15 +172,82 @@ $('#loadFile').onchange=async e=>{
   const v=JSON.parse(await f.text());
   if(v.game!=='CROWNED'||v.version!==1||!story.validate(v.progress))throw Error();
   const scores=freeScores(v.freeBest);
-  pendingImport={progress:v.progress,settings:validatedSettings(v.options||{}),scores};
+  pendingImport={reading:validPages(v.reading),progress:v.progress,settings:validatedSettings(v.options||{}),scores};
   open('import');
  }catch{notice('有効な CROWNED の記録を選んでください')}
 };
 const route=id=>catalog.routes.find(r=>r.id===id);
 const sceneBy=id=>scenes.find(s=>s.id===id);
+// Reading progress is separate from campaign scores, gates and choices.
+const libraryKey=keyName+'.reading.v1';
+const validPages=ids=>(Array.isArray(ids)?ids:[]).filter(id=>sceneBy(id));
+let reading=new Set(),shelf='',readingTower=false;
+try{reading=new Set(validPages(JSON.parse(localStorage.getItem(libraryKey))))}catch{}
+function saveReading(){
+ try{localStorage.setItem(libraryKey,JSON.stringify([...reading]))}
+ catch{notice('物語モードの既読を保存できませんでした')}
+}
+const readEither=id=>seen(id)||reading.has(id);
+const novelPath=r=>[r.introduction,...r.dailyScenes,r.invitation];
+function canReadPage(id){
+ if(!sceneBy(id))return false;
+ if(id==='prologue'||readEither(id))return true;
+ if(!readEither('prologue'))return false;
+ const item=sceneBy(id);
+ if(item.kind==='pair')return Object.keys(item.gate.cleared).every(key=>route(key).dailyScenes.slice(0,2).every(readEither));
+ const r=route(item.rival);
+ if(!r)return false;
+ const path=novelPath(r);
+ if(r.endings.includes(id))return readEither(r.invitation);
+ const n=path.indexOf(id);
+ return n===0||n>0&&readEither(path[n-1]);
+}
+function library(id=''){
+ shelf=id;storyRun=null;readingTower=false;
+ titleScreen();open('library');
+}
+function drawLibrary(){
+ const r=route(shelf),list=scrollList();
+ $('#panelTitle').textContent='物語モード　／　'+(r?displayName(shelf):shelf==='pairs'?'ふたりの会話':'演奏なし');
+ const add=(label,cmd,value,active=true)=>{
+  const b=button(label,cmd,'secondary',value);b.disabled=!active;b.style.height='76rem';list.appendChild(b);return b;
+ };
+ const pageRow=(id,prefix)=>{
+  const ready=canReadPage(id);
+  const b=add((readEither(id)?'再読　':ready?'読む　':'未解放　')+prefix+(ready?'　'+sceneBy(id).title:''),'novelPage',id,ready);
+  if(ready&&!readEither(id))b.style.color='#85fff0';
+ };
+ if(!shelf){
+  pageRow('prologue','共通序章');
+  if(!readEither('prologue')){
+   const hint=document.createElement('div');hint.className='hint';hint.textContent='序章を読むと5人の物語が開きます。演奏は不要です。戦績と衣装は変わりません。';list.appendChild(hint);return;
+  }
+  for(const a of catalog.routes)add(displayName(a.id)+'　'+episodesFor(a).filter(readEither).length+' / 7　›','library',a.id);
+  add('ふたりの会話　›','library','pairs');
+  const ready=catalog.routes.every(a=>a.endings.some(readEither));
+  add(ready?'時計塔の公演　›':'時計塔　5人の結末を各1つ読むと解放','novelTower','intro',ready);
+  add('CG鑑賞　›','novelAlbum');
+ }else{
+  add('‹　物語の一覧へ','library');
+  if(r){
+   const path=novelPath(r),next=path.find(id=>!readEither(id)&&canReadPage(id));
+   if(next)add('続きから　'+sceneBy(next).title+'　›','novelPage',next);
+   else if(readEither(r.invitation))for(const end of r.endings)pageRow(end,end.endsWith('_victory')?'あなたが優勝':displayName(r.id)+'が優勝');
+   path.forEach((id,i)=>{if(id!==next)pageRow(id,i===0?'出会い':i===path.length-1?'招待状':'第'+i+'話')});
+  }else for(const a of scenes.filter(a=>a.kind==='pair'))pageRow(a.id,pairName(a)+(canReadPage(a.id)?'':'　双方の第2話まで読む'));
+ }
+}
+function novelPage(id){
+ if(!canReadPage(id))return;
+ read(id,true,true);
+}
+function novelTower(part){
+ if(!catalog.routes.every(a=>a.endings.some(readEither))||!['intro','win','loss'].includes(part))return;
+ hideModal();readingTower=true;towerScript=part;towerIndex=0;scenery('finale');view('tower');towerPage();
+}
 const seen=id=>progress.readScenes.includes(id);
 // Derive this from the loaded save. A finale result alone is not a read ending.
-const privateElioOpen=()=>route('elio').endings.some(seen);
+const privateElioOpen=()=>route('elio').endings.some(readEither);
 const canChooseLook=id=>id!=='elio-private'||privateElioOpen();
 const playableLooks=()=>Object.keys(artists).filter(canChooseLook);
 const unlocked=id=>story.sceneAvailable(progress,id);
@@ -554,12 +621,12 @@ function drawJournal(){
 function scrollList(){
  const list=document.createElement('div');list.className='scroll';panel.appendChild(list);return list;
 }
-function read(id,replay=false){
- if(!unlocked(id))return;
+function read(id,replay=false,novel=false){
+ if(novel?!canReadPage(id):!unlocked(id))return;
  const scene=sceneBy(id),origin=modal||screen;
  const fromBook=modal==='route'||modal==='profile'?{id:bookId,tab:bookTab}:null;
  hideModal();
- storyRun={scene,origin,fromBook,pages:scene.pages.slice(),index:0,selections:{},look:scene.appearances?.elio||'public',replay:seen(id),last:null};
+ storyRun={novel,scene,origin,fromBook,pages:scene.pages.slice(),index:0,selections:{},look:scene.appearances?.elio||'public',replay:seen(id),last:null};
  // In shared scenes use a fixed mark for each speaker, including narrator turns.
  storyRun.pair=scene.kind==='pair'?[...new Set(scene.pages.map(p=>p.speaker).filter(id=>artists[id]))]:null;
  storyRun.pose=scene.portrait||'dialogue';
@@ -661,6 +728,14 @@ function advance(value){
  }
  if(++state.index<pages.length)return page();
  storyRun=null;
+ if(state.novel){
+  const unlockAlt=!privateElioOpen();
+  reading.add(scene.id);saveReading();
+  if(unlockAlt&&privateElioOpen())notice('裏エリオを解放しました。自由演奏で選べます');
+  if(state.albumId)renderAlbum(state.albumId);
+  else library(shelf);
+  return;
+ }
  if(state.replay){
   if(state.albumId)renderAlbum(state.albumId);
   else if(state.origin==='result'&&scene.kind==='ending')encore(scene.rival,scene.id);
@@ -694,7 +769,11 @@ function chooseEncore(mode){
 }
 function customModal(id){
  const r=who();
- if(id==='encoreMode'){
+ if(id==='library')drawLibrary();
+ else if(id==='novelFinal'){
+  $('#panelTitle').textContent='時計塔　／　結末を選ぶ';
+  panel.append(button('あなたが勝つ','novelTower','secondary','win'),button('オーガストが勝つ','novelTower','secondary','loss'));
+ }else if(id==='encoreMode'){
   $('#panelTitle').textContent='アンコール　／　'+track().title;
   const box=document.createElement('div');box.className='stack';
   box.append(button('自分で演奏','playEncore'),button('聴くだけ（自動演奏・記録なし）','listenEncore'),button('スキップして終演へ','skipEncore'));
@@ -747,12 +826,13 @@ function customModal(id){
 }
 function confirmLoad(){
  if(!pendingImport)return;
- progress=pendingImport.progress;freeBest=pendingImport.scores;unreadable='';
+ reading=new Set(pendingImport.reading);saveReading();progress=pendingImport.progress;freeBest=pendingImport.scores;unreadable='';
  Object.assign(settings,pendingImport.settings,{name:progress.name});pendingImport=null;
  if(master)master.gain.value=settings.volume/100;
  save();hideModal();phase='free';returnTo='home';select('felix');if(screen==='overture')titleScreen();notice('記録を読み込みました');
 }
 const navigation={
+ library,novelPage,novelTower,novelAlbum(){hideModal();openAlbum();albumOrigin='library'},
  playEncore:()=>chooseEncore('play'),listenEncore:()=>chooseEncore('listen'),skipEncore:()=>chooseEncore('skip'),
  pick,swap(){
   if(!privateElioOpen()||(current!=='elio'&&current!=='elio-private'))return;
@@ -771,7 +851,7 @@ const navigation={
 // Album ownership is derived from completed chapters, including pre-album saves.
 // Some encore illustrations are shared. Elio has a different one for each ending.
 const prints=DATA.illustrations;
-const owned=pic=>Object.keys(pic.at).some(seen);
+const owned=pic=>Object.keys(pic.at).some(readEither);
 const collected=()=>prints.filter(owned);
 const printBy=id=>prints.find(p=>p.id===id);
 const scenePrint=id=>prints.find(p=>p.at[id]);
@@ -846,7 +926,7 @@ function renderAlbum(focus){
  $('#collectionTip').textContent=count===prints.length?'全ての絵がそろいました。絵を選ぶと、その場面を読み返せます。':'各話を最後まで読むと開放。鍵の付いた絵を選ぶと、開放条件が分かります。';
  let target;
  for(const [i,pic] of prints.entries()){
-  const ready=owned(pic),available=!ready&&Object.keys(pic.at).some(unlocked);
+  const ready=owned(pic),available=!ready&&Object.keys(pic.at).some(albumOrigin==='library'?canReadPage:unlocked);
   const tile=button('','inspect','printTile',pic.id);
   const slot=albumSheets[albumPage].indexOf(pic);
   tile.hidden=slot<0;
@@ -870,14 +950,15 @@ function renderAlbum(focus){
  target?.focus({preventScroll:true});
 }
 function leaveAlbum(){
+ if(albumOrigin==='library')return library();
  festival();if(albumOrigin==='memory')open('memory');
 }
 function inspectPrint(id){
  const pic=printBy(id);if(!pic||screen!=='album')return;
  if(owned(pic))return showPrint(pic);
- const available=Object.keys(pic.at).find(unlocked);
+ const available=Object.keys(pic.at).find(albumOrigin==='library'?canReadPage:unlocked);
  if(available){
-  read(available);storyRun.albumId=pic.id;return;
+  read(available,false,albumOrigin==='library');storyRun.albumId=pic.id;return;
  }
  const r=route(pic.rival),chapters=Object.keys(pic.at),first=sceneBy(chapters[0]);
  const tip=$('#collectionTip');
@@ -904,7 +985,7 @@ function showPrint(pic,fromStory=false,clean=fromStory){
  for(const side of $$('#printTools .turn'))side.hidden=available.length<2;
  const links=$('#reread');links.replaceChildren();
  if(!fromStory){
-  const rows=Object.keys(pic.at).filter(seen);
+  const rows=Object.keys(pic.at).filter(readEither);
   for(const id of rows){
    let caption='物語を読む';
    if(rows.length>1){
@@ -941,11 +1022,12 @@ function closePrint(){
  else renderAlbum(pic.id);
 }
 function revisit(id){
- if(!viewer||viewer.fromStory||!viewer.pic.at[id]||!seen(id))return;
+ if(!viewer||viewer.fromStory||!viewer.pic.at[id]||!readEither(id))return;
  const pic=viewer.pic;
- viewer=null;read(id,true);storyRun.albumId=pic.id;
+ viewer=null;read(id,true,albumOrigin==='library'||!seen(id));storyRun.albumId=pic.id;
 }
 function exitScene(){
+ if(storyRun?.novel&&!storyRun.albumId)return library(shelf);
  const id=storyRun?.albumId,book=storyRun?.fromBook;
  storyRun=null;
  if(id)renderAlbum(id);
@@ -1025,9 +1107,13 @@ function entranceLine(){
 }
 // Keep the player's festival position while offering the revised opening to older saves.
 const replayOpening=button('序章「雨夜の即興」','recall','secondary','prologue');
-$('#titleChoices .startOptions').appendChild(replayOpening);
+const titleButtons=$('#titleChoices .startOptions');
+titleButtons.append(button('物語モード','library'),replayOpening);
+titleButtons.style.marginTop='24rem';titleButtons.style.gap='10rem';
+for(const b of titleButtons.children){b.style.minHeight='72rem';b.style.height='72rem'}
 $('.programNo').textContent='BELFORD　✦　MUSIC FESTIVAL　 /　 v'+DATA.version;
 function titleScreen(){
+ readingTower=false;
  stopListen();hideModal();phase='free';returnTo='home';storyRun=null;
  if(atTower())select('felix');
  view('overture');scenery('city');
@@ -1111,6 +1197,11 @@ function towerPage(){
  $('#towerSpeaker').textContent=row[0]||'BELFORD';$('#towerWords').textContent=row[1];
 }
 function towerSkip(){
+ if(readingTower){
+  if(towerScript==='intro')open('novelFinal');
+  else{readingTower=false;curtain(true)}
+  return;
+ }
  if(towerScript==='intro')battle();
  else curtain(true);
 }
@@ -1130,7 +1221,7 @@ function post(){
 }
 function specialKeys(e){
  if(screen==='overture'&&!soundEnabled&&e.code==='Enter'){unlockSound();return true}
- if(screen==='overture'&&e.code==='Enter'&&document.activeElement?.tagName!=='BUTTON'){beginStory();return true}
+ if(screen==='overture'&&!modal&&e.code==='Enter'&&document.activeElement?.tagName!=='BUTTON'){beginStory();return true}
  if(screen==='tower'&&e.code==='Enter'&&document.activeElement?.tagName!=='BUTTON'){towerIndex++;towerPage();return true}
  if(screen==='card'&&(e.code==='Escape'||e.code==='KeyH')){
   if(e.code==='Escape')salon(salonBack);else $('#cardTools').hidden=!$('#cardTools').hidden;
@@ -1388,7 +1479,7 @@ function hideModal(){
  modal='';shade.hidden=true;panel.replaceChildren();$('.screen:not([hidden])')?.removeAttribute('inert');
  if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true})
 }
-function back(){if(modal==='encoreMode')return chooseEncore('skip');if(modal==='tune'){stopTune();open('settings');return}if(modal==='pause')start(run.demo,true);else if(modal==='paused-settings')open('pause');else hideModal()}
+function back(){if(modal==='novelFinal')return library();if(modal==='encoreMode')return chooseEncore('skip');if(modal==='tune'){stopTune();open('settings');return}if(modal==='pause')start(run.demo,true);else if(modal==='paused-settings')open('pause');else hideModal()}
 function open(id){
  shade.dataset.journal='';
  if(!modal)previousFocus=document.activeElement;panel.replaceChildren();panel.parentElement?.scrollTo?.(0,0);
