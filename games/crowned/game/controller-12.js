@@ -219,7 +219,15 @@ function addChips(node,ids,cmd){
   node.appendChild(b);
  }
 }
-function scenery(place){$('#scenery').style.backgroundImage='url("'+DATA.art[place]+'")'}
+function scenery(place){
+ const layer=$('#scenery'),garden=place==='garden'||place==='rainGarden';
+ const url='url("'+DATA.art[place]+'")';
+ // Cold light only on outdoor garden backdrops, never on actors or memories.
+ layer.style.backgroundImage=garden
+  ?'linear-gradient(165deg,#cde4ff77,transparent 52%,#def1ff91),'+url:url;
+ layer.style.filter=garden?'saturate(.14) brightness(1.08)':'';
+ layer.style.backgroundBlendMode=garden?'screen,normal':'';
+}
 function select(look,trackId,{keepPreview=false,scripted=false}={}){
  // Story cues may show his private face before it becomes a playable look.
  if(!scripted&&!canChooseLook(look))look='elio';
@@ -343,6 +351,7 @@ function battle(){
 function finish(){
  resultMotionAt=performance.now();
  playing=false;held.clear();silence(mainSource);mainSource=null;
+ if(run.demo&&images.encore)return curtain();
  const s=run,k=s.level,demo=s.demo,win=s.won,r=who(),high=s.score>bestScore();
  const rank=s.counts[0]===s.notes.length?'perfect':s.full?'fullCombo':win?'win':s.score>=s.rule.target-85000?'close':'loss';
  nextResult=null;
@@ -538,7 +547,7 @@ function drawJournal(){
  }
  if(r.endings.some(seen)){
   list.appendChild(button('最終夜にもう一度挑む　›','finale','secondary',id));
-  list.appendChild(button('アンコールを聴く　›','encore','secondary',id));
+  list.appendChild(button('アンコール　›','encore','secondary',id));
  }
  if(seen(r.introduction))list.appendChild(button('通常演奏に再挑戦　›','duel','secondary',id));
 }
@@ -674,11 +683,23 @@ function advance(value){
 }
 function encore(id,ending){
  hideModal();phase='free';returnTo='festival';
- select(encoreLook(id,ending),route(id).encoreTrack);start(true);
+ select(encoreLook(id,ending),route(id).encoreTrack);
+ open('encoreMode');
+}
+function chooseEncore(mode){
+ if(modal!=='encoreMode'||!images.encore)return;
+ hideModal();
+ if(mode==='skip')return curtain();
+ return start(mode==='listen');
 }
 function customModal(id){
  const r=who();
- if(id==='profile'||id==='route'){
+ if(id==='encoreMode'){
+  $('#panelTitle').textContent='アンコール　／　'+track().title;
+  const box=document.createElement('div');box.className='stack';
+  box.append(button('自分で演奏','playEncore'),button('聴くだけ（自動演奏・記録なし）','listenEncore'),button('スキップして終演へ','skipEncore'));
+  panel.appendChild(box);
+ }else if(id==='profile'||id==='route'){
   if(id==='profile'){bookId=r.id;bookTab='profile'}
   drawJournal();
  }else if(id==='songs'){
@@ -732,6 +753,7 @@ function confirmLoad(){
  save();hideModal();phase='free';returnTo='home';select('felix');if(screen==='overture')titleScreen();notice('記録を読み込みました');
 }
 const navigation={
+ playEncore:()=>chooseEncore('play'),listenEncore:()=>chooseEncore('listen'),skipEncore:()=>chooseEncore('skip'),
  pick,swap(){
   if(!privateElioOpen()||(current!=='elio'&&current!=='elio-private'))return;
   select(current==='elio'?'elio-private':'elio',activeTrack,{keepPreview:true});
@@ -1366,7 +1388,7 @@ function hideModal(){
  modal='';shade.hidden=true;panel.replaceChildren();$('.screen:not([hidden])')?.removeAttribute('inert');
  if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true})
 }
-function back(){if(modal==='tune'){stopTune();open('settings');return}if(modal==='pause')start(run.demo,true);else if(modal==='paused-settings')open('pause');else hideModal()}
+function back(){if(modal==='encoreMode')return chooseEncore('skip');if(modal==='tune'){stopTune();open('settings');return}if(modal==='pause')start(run.demo,true);else if(modal==='paused-settings')open('pause');else hideModal()}
 function open(id){
  shade.dataset.journal='';
  if(!modal)previousFocus=document.activeElement;panel.replaceChildren();panel.parentElement?.scrollTo?.(0,0);
