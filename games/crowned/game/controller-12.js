@@ -293,13 +293,7 @@ function addChips(node,ids,cmd){
  }
 }
 function scenery(place){
- const layer=$('#scenery'),garden=place==='garden'||place==='rainGarden';
- const url='url("'+DATA.art[place]+'")';
- // Cold light only on outdoor garden backdrops, never on actors or memories.
- layer.style.backgroundImage=garden
-  ?'linear-gradient(165deg,#cde4ff77,transparent 52%,#def1ff91),'+url:url;
- layer.style.filter=garden?'saturate(.14) brightness(1.08)':'';
- layer.style.backgroundBlendMode=garden?'screen,normal':'';
+ $('#scenery').style.backgroundImage='url("'+DATA.art[place]+'")';
 }
 function select(look,trackId,{keepPreview=false,scripted=false}={}){
  // Story cues may show his private face before it becomes a playable look.
@@ -1202,14 +1196,15 @@ function towerPage(){
  $('#towerHead').textContent=towerScript==='intro'?'最後の招待状':towerScript==='win'?'指揮棒の行方':'もう一度、夜明けを';
  $('#tower [data-do="home"]').textContent=readingTower?'‹　物語一覧':'‹　音楽祭';
  // The reader may unlock the concert without unlocking its playable track.
- if(readingTower&&!$('#readingConductor')){
+ if(!$('#readingConductor')){
   const portrait=document.createElement('img');
-  portrait.id='readingConductor';portrait.alt=guest.name;portrait.src=special.hero;
-  portrait.style.objectPosition='50% 14%';
+  portrait.id='readingConductor';portrait.alt=guest.name;portrait.src='./game/art/special/august-dialogue.webp';
+  portrait.style.cssText='width:82%;height:auto;top:6%;right:6%;animation:none';
+  portrait.onerror=()=>{if(portrait.isConnected){portrait.remove();$('#heroImg').hidden=false}};
   $('#heroImg').hidden=true;$('#hero').appendChild(portrait);
  }
  const speaker=(row[0]||'').trim();
- $('#towerSpeaker').textContent=!speaker||/^belford$/i.test(speaker)?'ベルフォード':speaker;$('#towerWords').textContent=row[1];
+ $('#towerSpeaker').textContent=!speaker||/^(?:belford|ベルフォード)$/i.test(speaker)?'BELFORD':speaker;$('#towerWords').textContent=row[1];
 }
 function towerSkip(){
  if(readingTower){
