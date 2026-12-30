@@ -115,12 +115,16 @@ function pause(){
  silence(mainSource);mainSource=null;open('pause');
 }
 function leave(){
+ if(screen==='tower'&&readingTower)return library();
  playing=false;held.clear();silence(mainSource);mainSource=null;
  stopListen();hideModal();run=null;
  if(phase==='finale'&&progress.pendingFinale){progress=story.cancelFinale(progress);save()}
  if(returnTo==='festival'&&screen!=='festival')festival();else goHome();
 }
 function view(id){
+ if(screen==='tower'&&id!=='tower'&&$('#readingConductor')){
+  $('#readingConductor').remove();$('#heroImg').hidden=false;
+ }
  document.activeElement?.blur();screen=id;app.dataset.screen=id;
  for(const e of $$('.screen'))e.hidden=e.id!==id;
  if(id!=='home')clearTimeout(previewTimer);
@@ -231,9 +235,11 @@ function drawLibrary(){
   add('‹　物語の一覧へ','library');
   if(r){
    const path=novelPath(r),next=path.find(id=>!readEither(id)&&canReadPage(id));
-   if(next)add('続きから　'+sceneBy(next).title+'　›','novelPage',next);
-   else if(readEither(r.invitation))for(const end of r.endings)pageRow(end,end.endsWith('_victory')?'あなたが優勝':displayName(r.id)+'が優勝');
-   path.forEach((id,i)=>{if(id!==next)pageRow(id,i===0?'出会い':i===path.length-1?'招待状':'第'+i+'話')});
+   path.forEach((id,i)=>{
+    if(id===next)add('続きから　'+sceneBy(id).title+'　›','novelPage',id).style.color='#85fff0';
+    else pageRow(id,i===0?'出会い':i===path.length-1?'招待状':'第'+i+'話');
+   });
+   if(readEither(r.invitation))for(const end of r.endings)pageRow(end,end.endsWith('_victory')?'あなたが優勝':displayName(r.id)+'が優勝');
   }else for(const a of scenes.filter(a=>a.kind==='pair'))pageRow(a.id,pairName(a)+(canReadPage(a.id)?'':'　双方の第2話まで読む'));
  }
 }
@@ -1194,7 +1200,16 @@ function towerPage(){
  const row=special.tower[towerScript][towerIndex];
  if(!row)return towerSkip();
  $('#towerHead').textContent=towerScript==='intro'?'最後の招待状':towerScript==='win'?'指揮棒の行方':'もう一度、夜明けを';
- $('#towerSpeaker').textContent=row[0]||'BELFORD';$('#towerWords').textContent=row[1];
+ $('#tower [data-do="home"]').textContent=readingTower?'‹　物語一覧':'‹　音楽祭';
+ // The reader may unlock the concert without unlocking its playable track.
+ if(readingTower&&!$('#readingConductor')){
+  const portrait=document.createElement('img');
+  portrait.id='readingConductor';portrait.alt=guest.name;portrait.src=special.hero;
+  portrait.style.objectPosition='50% 14%';
+  $('#heroImg').hidden=true;$('#hero').appendChild(portrait);
+ }
+ const speaker=(row[0]||'').trim();
+ $('#towerSpeaker').textContent=!speaker||/^belford$/i.test(speaker)?'ベルフォード':speaker;$('#towerWords').textContent=row[1];
 }
 function towerSkip(){
  if(readingTower){
