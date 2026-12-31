@@ -465,4 +465,4 @@ function installChapters(data){
  }
 }
 const storyArt={"stills":["chain","jin-roof","ritsu-theater","ritsu-invite","elio-notes"],"actors":["stage-felix","stage-jin","stage-ritsu","stage-noel","stage-elio"]};
-const gameVersion="1.12.1";
+const gameVersion="1.12.2";

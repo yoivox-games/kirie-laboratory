@@ -717,8 +717,8 @@ function castPage(state,focus){
    if(pair&&ids.length===3)img.style.left=['18%','50%','82%'][ids.indexOf(id)];
    if(front){
     // Align eyes near 33% of the stage and keep the hair below the header.
-    img.style.height=({noel:91,jin:101,felix:97,ritsu:101,elio:97})[id]+'%';
-    img.style.top=({noel:15,jin:15,felix:13,ritsu:13,elio:14})[id]+'%';
+    img.style.height=({noel:96,jin:106,felix:97,ritsu:100,elio:100})[id]+'%';
+    img.style.top=({noel:16,jin:16,felix:14,ritsu:15,elio:16})[id]+'%';
     img.style.width='auto';
    }
    img.dataset.look=sprite;img.dataset.actor=id;img.alt='';
@@ -728,7 +728,7 @@ function castPage(state,focus){
     if(front){img.style.height='';img.style.top='';img.style.width=''}
     if(front||sprite!==fallback){img.dataset.look=fallback;img.src=DATA.portraits[fallback]}
    };
-   img.src=front?'./game/art/interlude/'+id+'.webp':DATA.portraits[sprite];cast.appendChild(img);
+   img.src=front?'./game/art/interlude/'+id+'.webp?v=1122':DATA.portraits[sprite];cast.appendChild(img);
   }
  }
  for(const img of cast.children)img.dataset.active=last&&img.dataset.actor!==last?'no':'yes';
