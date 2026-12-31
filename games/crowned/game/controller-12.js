@@ -701,6 +701,8 @@ function castPage(state,focus){
  // A solo speaker can change outfit without changing who owns the dialogue.
  const spriteFor=id=>{
   const base=appearanceId(id,look);
+  // In interludes Felix wears his concert outfit backstage and on stage.
+  if(pair&&id==='felix'&&state.place!=='backstage'&&pose!=='stage')return 'felix-blazer';
   if(pair)return base;
   if(pose==='stage'&&DATA.portraits['stage-'+base])return 'stage-'+base;
   if(pose==='arcade')return 'felix-arcade';
@@ -713,7 +715,7 @@ function castPage(state,focus){
   for(const id of ids){
    const sprite=spriteFor(id);
    const img=document.createElement('img');
-   const front=pair&&sprite===id;
+   const front=pair&&(sprite===id||sprite==='felix-blazer');
    if(pair&&ids.length===3)img.style.left=['18%','50%','82%'][ids.indexOf(id)];
    if(front){
     // Align eyes near 33% of the stage and keep the hair below the header.
@@ -728,7 +730,9 @@ function castPage(state,focus){
     if(front){img.style.height='';img.style.top='';img.style.width=''}
     if(front||sprite!==fallback){img.dataset.look=fallback;img.src=DATA.portraits[fallback]}
    };
-   img.src=front?'./game/art/interlude/'+id+'.webp?v=1122':DATA.portraits[sprite];cast.appendChild(img);
+   const artVersion=sprite==='felix'?'1122-stage':'1122';
+   img.src=front?'./game/art/interlude/'+sprite+'.webp?v='+artVersion:DATA.portraits[sprite];
+   cast.appendChild(img);
   }
  }
  for(const img of cast.children)img.dataset.active=last&&img.dataset.actor!==last?'no':'yes';
