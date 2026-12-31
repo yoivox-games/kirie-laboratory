@@ -198,6 +198,7 @@ function canReadPage(id){
  if(id==='prologue'||readEither(id))return true;
  if(!readEither('prologue'))return false;
  const item=sceneBy(id);
+ if(item.kind==='trio')return item.gate.read.every(readEither);
  if(item.kind==='pair')return Object.keys(item.gate.cleared).every(key=>route(key).dailyScenes.slice(0,2).every(readEither));
  const r=route(item.rival);
  if(!r)return false;
@@ -212,7 +213,7 @@ function library(id=''){
 }
 function drawLibrary(){
  const r=route(shelf),list=scrollList();
- $('#panelTitle').textContent='物語モード　／　'+(r?displayName(shelf):shelf==='pairs'?'ふたりの会話':'演奏なし');
+ $('#panelTitle').textContent='物語モード　／　'+(r?displayName(shelf):shelf==='trios'?'三人の会話':shelf==='pairs'?'ふたりの会話':'演奏なし');
  const add=(label,cmd,value,active=true)=>{
   const b=button(label,cmd,'secondary',value);b.disabled=!active;b.style.height='76rem';list.appendChild(b);return b;
  };
@@ -228,6 +229,7 @@ function drawLibrary(){
   }
   for(const a of catalog.routes)add(displayName(a.id)+'　'+episodesFor(a).filter(readEither).length+' / 7　›','library',a.id);
   add('ふたりの会話　›','library','pairs');
+  add('三人の会話　›','library','trios');
   const ready=catalog.routes.every(a=>a.endings.some(readEither));
   add(ready?'時計塔の公演　›':'時計塔　5人の結末を各1つ読むと解放','novelTower','intro',ready);
   add('CG鑑賞　›','novelAlbum');
@@ -240,6 +242,16 @@ function drawLibrary(){
     else pageRow(id,i===0?'出会い':i===path.length-1?'招待状':'第'+i+'話');
    });
    if(readEither(r.invitation))for(const end of r.endings)pageRow(end,end.endsWith('_victory')?'あなたが優勝':displayName(r.id)+'が優勝');
+  }else if(shelf==='trios'){
+   const hint=document.createElement('div');hint.className='hint';hint.textContent='3人それぞれの第3話を読むと解放されます。';list.appendChild(hint);
+   for(const a of scenes.filter(a=>a.kind==='trio')){
+    const label=a.members.map(displayName).join('・'),ready=canReadPage(a.id);
+    const b=add((readEither(a.id)?'再読':ready?'読む':'未解放')+'　'+label,'novelPage',a.id,ready);
+    b.style.height='auto';b.style.minHeight='80rem';b.style.whiteSpace='normal';
+    const sub=document.createElement('small');sub.style.display='block';
+    sub.textContent=ready?a.title:'第3話読了　'+a.gate.read.filter(readEither).length+' / 3';
+    b.style.flexDirection='column';b.appendChild(sub);
+   }
   }else for(const a of scenes.filter(a=>a.kind==='pair'))pageRow(a.id,pairName(a)+(canReadPage(a.id)?'':'　双方の第2話まで読む'));
  }
 }
@@ -471,6 +483,7 @@ const pairName=s=>Object.keys(s.gate.cleared).map(displayName).join(' と ');
 function chapterLabel(id){
  const s=sceneBy(id);
  if(id==='prologue')return '共通序章';
+ if(s.kind==='trio')return '三人の会話';
  if(s.kind==='pair')return 'ふたりの会話';
  const r=route(s.rival);
  if(id===r.introduction)return '序章';
@@ -514,7 +527,7 @@ function festival(){
   b.setAttribute('aria-label',displayName(r.id)+'　'+(seen(r.introduction)?'ライバル手帳を開く　':'')+badge);
   list.appendChild(b);
  }
- const pairs=scenes.filter(s=>s.kind==='pair'&&unlocked(s.id)&&!seen(s.id)).length;
+ const pairs=scenes.filter(s=>(s.kind==='pair'||s.kind==='trio')&&unlocked(s.id)&&!seen(s.id)).length;
  $('#festival [data-do="memory"]').textContent=pairs?'思い出 ◆'+pairs:'思い出';
  nav.appendChild(button('ライバル手帳　›','journal','secondary',suggestedRoute().id));
  nav.appendChild(nextGoal());
@@ -559,6 +572,8 @@ function journalRow(list,id,label,condition){
 }
 function drawJournal(){
  const id=bookId,r=route(id),stats=progress.routes[id],step=direction(id),pairs=pairsFor(id);
+ const trios=scenes.filter(s=>s.kind==='trio'&&s.members.includes(id));
+ const unreadTrios=trios.filter(s=>unlocked(s.id)&&!seen(s.id)).length;
  const unlockedPairs=pairs.filter(s=>unlocked(s.id)&&!seen(s.id)).length;
  const title=$('#panelTitle');title.replaceChildren();
  const name=document.createElement('span');name.textContent='ライバル手帳　／　'+displayName(id);
@@ -566,9 +581,9 @@ function drawJournal(){
  prev.setAttribute('aria-label','前のライバル');next.setAttribute('aria-label','次のライバル');
  title.append(prev,name,next);
  shade.dataset.journal=bookTab;
- const tabs=document.createElement('nav');tabs.className='journalTabs';
- for(const [key,label] of [['chapters','物語　'+episodesFor(r).filter(seen).length+' / 7'],['pairs','ふたりの会話'+(unlockedPairs?'　◆'+unlockedPairs:'')],['profile','プロフィール']]){
-  const tab=button(label,'bookTab','bookTab',key);tab.setAttribute('aria-pressed',String(bookTab===key));tabs.appendChild(tab);
+ const tabs=document.createElement('nav');tabs.className='journalTabs';tabs.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';
+ for(const [key,label] of [['chapters','物語　'+episodesFor(r).filter(seen).length+' / 7'],['pairs','ふたりの会話'+(unlockedPairs?'　◆'+unlockedPairs:'')],['trios','三人の会話'+(unreadTrios?' ◆'+unreadTrios:'')],['profile','プロフィール']]){
+  const tab=button(label,'bookTab','bookTab',key);tab.style.fontSize='21rem';tab.style.paddingInline='2rem';tab.setAttribute('aria-pressed',String(bookTab===key));tabs.appendChild(tab);
  }
  panel.appendChild(tabs);
  const lead=document.createElement('div');lead.className='journalNext';
@@ -595,6 +610,17 @@ function drawJournal(){
   return;
  }
  const list=scrollList();list.className='scroll journalRows';
+ if(bookTab==='trios'){
+  const hint=document.createElement('p');hint.className='journalTip';
+  hint.textContent='音楽祭で3人それぞれの第3話を読むと解放されます。';
+  list.appendChild(hint);
+  for(const s of trios){
+   const others=s.members.filter(k=>k!==id).map(displayName).join('・');
+   journalRow(list,s.id,others,'第3話読了　'+s.gate.read.filter(seen).length+' / 3');
+   list.lastElementChild.querySelector('b').style.fontSize='20rem';
+  }
+  return;
+ }
  if(bookTab==='pairs'){
   const hint=document.createElement('p');hint.className='journalTip';
   hint.textContent='音楽祭でふたりの曲を各2回クリアすると読める番外編です。本編は単独で進められます。';
@@ -628,7 +654,7 @@ function read(id,replay=false,novel=false){
  hideModal();
  storyRun={novel,scene,origin,fromBook,pages:scene.pages.slice(),index:0,selections:{},look:scene.appearances?.elio||'public',replay:seen(id),last:null};
  // In shared scenes use a fixed mark for each speaker, including narrator turns.
- storyRun.pair=scene.kind==='pair'?[...new Set(scene.pages.map(p=>p.speaker).filter(id=>artists[id]))]:null;
+ storyRun.pair=scene.kind==='trio'?scene.members:scene.kind==='pair'?[...new Set(scene.pages.map(p=>p.speaker).filter(id=>artists[id]))]:null;
  storyRun.pose=scene.portrait||'dialogue';
  storyRun.place=scene.location;
  // Load the one large cutout this chapter needs, without fetching all five at launch.
@@ -676,6 +702,10 @@ function castPage(state,focus){
   for(const id of ids){
    const sprite=spriteFor(id);
    const img=document.createElement('img');
+   if(state.scene.kind==='trio'){
+    img.style.left=['18%','50%','82%'][ids.indexOf(id)];
+    img.style.maxWidth='41%';img.style.objectFit='contain';img.style.objectPosition='center top';
+   }
    img.dataset.look=sprite;img.dataset.actor=id;img.alt='';
    img.onerror=()=>{
     img.onerror=null;
@@ -752,8 +782,8 @@ function advance(value){
  if(scene.kind==='introduction')return duel(scene.rival);
  festival();
  if(scene.kind==='ending')return encore(scene.rival,scene.id);
- if(scene.kind==='pair'){
-  if(state.fromBook)journal(state.fromBook.id,'pairs');else open('memory');
+ if(scene.kind==='pair'||scene.kind==='trio'){
+  if(state.fromBook)journal(state.fromBook.id,state.fromBook.tab);else open('memory');
  }else if(scene.kind==='invitation'||scene.kind==='daily')journal(scene.rival);
 }
 function encore(id,ending){
@@ -807,6 +837,12 @@ function customModal(id){
   for(const s of scenes.filter(s=>s.kind==='pair')){
    const b=button(pairName(s)+'　'+(unlocked(s.id)?(seen(s.id)?'再読':'読む　›'):'未開放'),'read','secondary',s.id);
    b.disabled=!unlocked(s.id);list.appendChild(b);
+  }
+  heading('三人の会話　3人の第3話読了で開放');
+  for(const s of scenes.filter(s=>s.kind==='trio')){
+   const ready=unlocked(s.id);
+   const b=button(s.members.map(displayName).join('・')+'　'+(ready?(seen(s.id)?'再読':'読む　›'):'未開放'),'read','secondary',s.id);
+   b.disabled=!ready;list.appendChild(b);
   }
   heading('特別公演と衣装');
   if(towerReady()){
