@@ -695,6 +695,57 @@ function expression(p){
  if(source.complete&&source.naturalWidth)paint();
  else source.decode().then(paint,()=>{if(currentLine())cell.hidden=true});
 }
+// The six square PNG masters share a 3 by 2 layout. Only the current cast's
+// WebP sheets are loaded. Keep the eye line near 33% in both group sizes.
+const interludeFrames=['neutral','smile','frown','focus','surprise','soft'];
+const interludeLayout={felix:[126,15.4],jin:[138,15.6],ritsu:[128,15.1],noel:[128,16],elio:[121,14.7]};
+// Extra silent reactions keyed by the page number shown in the reader.
+// Always let the author's dialogue expression take precedence.
+const interludeReactions={
+ pair_felix_jin:{6:{felix:'smile',jin:'smile'},10:{felix:'focus',jin:'focus'},13:{jin:'smile',felix:'smile'}},
+ pair_felix_noel:{2:{noel:'soft'},3:{noel:'soft'},4:{noel:'neutral'},6:{felix:'surprise'},10:{felix:'frown',noel:'soft'},13:{felix:'surprise',noel:'smile'}},
+ pair_jin_ritsu:{6:{ritsu:'frown',jin:'focus'},7:{jin:'focus',ritsu:'focus'},8:{jin:'focus',ritsu:'focus'},11:{jin:'smile',ritsu:'smile'}},
+ pair_ritsu_elio:{4:{ritsu:'focus'},9:{elio:'smile'},11:{ritsu:'focus'}},
+ pair_noel_elio:{5:{noel:'focus'},7:{elio:'surprise'},13:{elio:'soft',noel:'smile'}},
+ pair_felix_ritsu:{7:{felix:'smile'},10:{felix:'frown'},13:{felix:'smile'}},
+ pair_felix_elio:{5:{felix:'frown'},9:{felix:'neutral'},12:{felix:'frown',elio:'smile'}},
+ pair_jin_noel:{1:{noel:'soft'},6:{noel:'soft'},10:{jin:'soft',noel:'smile'}},
+ pair_jin_elio:{5:{jin:'smile'},8:{elio:'surprise'},13:{jin:'smile',elio:'focus'}},
+ pair_ritsu_noel:{7:{ritsu:'soft'},9:{ritsu:'soft',noel:'smile'},10:{ritsu:'smile',noel:'smile'}},
+ trio_felix_jin_ritsu:{9:{jin:'surprise',felix:'surprise'},13:{felix:'smile',jin:'smile'}},
+ trio_felix_jin_noel:{5:{felix:'frown',jin:'surprise'},12:{jin:'smile',noel:'smile',felix:'neutral'}},
+ trio_felix_jin_elio:{1:{felix:'frown'},10:{felix:'surprise',elio:'smile'}},
+ trio_jin_ritsu_elio:{8:{jin:'surprise',ritsu:'surprise',elio:'smile'}},
+ trio_jin_noel_elio:{4:{jin:'focus',elio:'focus'},6:{jin:'surprise',elio:'surprise',noel:'smile'}},
+ trio_jin_ritsu_elio_afternoon:{6:{elio:'neutral',ritsu:'focus'},10:{elio:'smile',jin:'smile',ritsu:'soft'}},
+ trio_felix_ritsu_noel_morning:{7:{noel:'smile'},9:{felix:'soft',ritsu:'smile',noel:'smile'}}
+};
+function interludeFace(state,id){
+ const {pages,index,scene}=state;
+ // Hold the previous beat while another character starts to answer. Looking
+ // back just one page also makes a replay independent of previous renders.
+ for(let i=index;i>=0&&i>=index-1;i--){
+  const p=pages[i];
+  if(p.speaker===id)return p.expression||'neutral';
+  const reaction=interludeReactions[scene.id]?.[i+1]?.[id];
+  if(reaction)return reaction;
+ }
+ return 'neutral';
+}
+function showInterludeFrame(img,state){
+ const expression=interludeFace(state,img.dataset.actor);
+ const frame=Math.max(0,interludeFrames.indexOf(expression));
+ if(img.dataset.expression!==interludeFrames[frame]){
+  const x=frame%3,y=frame<3?0:1;
+  // Percentages are relative to the square sheet, independent of screen ratio.
+  img.style.clipPath='inset('+y*50+'% '+(2-x)*100/3+'% '+(1-y)*50+'% '+x*100/3+'%)';
+  img.style.transform='translate('+(-(x+.5)*100/3)+'%, '+(-y*50)+'%)';
+  img.dataset.expression=interludeFrames[frame];
+ }
+ // Keep listener reactions readable and light the whole cast during narration.
+ const speaking=state.pages[state.index].speaker;
+ img.style.filter=speaking==='narrator'||speaking===img.dataset.actor?'none':'brightness(.84) saturate(.94)';
+}
 // Keep the music screen's hero and the actor sprites independent. Page cues
 // persist across a choice and its inserted reply, but never across chapters.
 function castPage(state,focus){
@@ -719,25 +770,43 @@ function castPage(state,focus){
    const img=document.createElement('img');
    const front=pair&&(sprite===id||sprite==='felix-blazer');
    if(pair&&ids.length===3)img.style.left=['18%','50%','82%'][ids.indexOf(id)];
-   if(front){
-    // Align eyes near 33% of the stage and keep the hair below the header.
-    img.style.height=({noel:96,jin:106,felix:97,ritsu:100,elio:100})[id]+'%';
-    img.style.top=({noel:16,jin:16,felix:14,ritsu:15,elio:16})[id]+'%';
-    img.style.width='auto';
-   }
    img.dataset.look=sprite;img.dataset.actor=id;img.alt='';
-   img.onerror=()=>{
-    img.onerror=null;
-    const fallback=appearanceId(id,look);
-    if(front){img.style.height='';img.style.top='';img.style.width=''}
-    if(front||sprite!==fallback){img.dataset.look=fallback;img.src=DATA.portraits[fallback]}
+   const original=()=>{
+    img.onerror=()=>{
+     img.onerror=null;
+     const fallback=appearanceId(id,look);
+     if(front){img.style.height='';img.style.top='';img.style.width=''}
+     if(front||sprite!==fallback){img.dataset.look=fallback;img.src=DATA.portraits[fallback]}
+    };
+    if(front){
+     img.style.height=({noel:96,jin:106,felix:97,ritsu:100,elio:100})[id]+'%';
+     img.style.top=({noel:16,jin:16,felix:14,ritsu:15,elio:16})[id]+'%';
+     img.style.width='auto';
+    }
+    const version=sprite==='felix'?'1122-stage':'1122';
+    img.src=front?'./game/art/interlude/'+sprite+'.webp?v='+version:DATA.portraits[sprite];
    };
-   const artVersion=sprite==='felix'?'1122-stage':'1122';
-   img.src=front?'./game/art/interlude/'+sprite+'.webp?v='+artVersion:DATA.portraits[sprite];
+   if(front&&interludeLayout[id]&&'clipPath' in img.style){
+    const [height,top]=interludeLayout[id];
+    img.style.height=height+'%';img.style.top=top+'%';img.style.width='auto';
+    // The outer sleeves can extend past the dialogue box on narrow displays.
+    img.style.webkitMaskImage=img.style.maskImage='repeating-linear-gradient(#000 0% 40%,transparent 48% 50%)';
+    img.dataset.expression='';
+    img.onerror=()=>{
+     delete img.dataset.expression;
+     img.style.clipPath='';img.style.transform='';img.style.filter='';
+     img.style.webkitMaskImage=img.style.maskImage='';
+     original();
+    };
+    img.src='./game/art/interlude/expressions/'+sprite+'.webp';
+   }else original();
    cast.appendChild(img);
   }
  }
- for(const img of cast.children)img.dataset.active=last&&img.dataset.actor!==last?'no':'yes';
+ for(const img of cast.children){
+  img.dataset.active=last&&img.dataset.actor!==last?'no':'yes';
+  if(img.dataset.expression!==undefined)showInterludeFrame(img,state);
+ }
  // Suppress the menu painting behind transparent actors, including stage cues.
  app.dataset.narrator='only';
 }
