@@ -148,9 +148,160 @@ function installChapters(data){
   });
   chapter(route.invitation).gate={read:[route.dailyScenes.at(-1)]};
  }
- for(const scene of data.scenes.filter(scene=>scene.kind==='pair')){
-  scene.gate={read:scene.gate.read,cleared:scene.gate.performed};
+ const conversations=[
+  {"id":"pair_felix_jin","kind":"pair","rival":null,"title":"次の一曲の順番","location":"backstage","gate":{"read":["felix_intro","jin_intro"],"cleared":{"felix":2,"jin":2}},"pages":[
+   {"speaker":"narrator","text":"交流公演の合間、賑やかな舞台裏。楽器ケースを提げて戻ってきたあなたの前で、フェリックスと迅が鉢合わせた。"},
+   {"speaker":"jin","expression":"smile","text":"おっ、ちょうどよかった。このあと少し時間あるだろ？　さっきの曲、俺とも合わせてみないか。"},
+   {"speaker":"felix","expression":"frown","text":"ちょっと待って。次の練習、先に声をかけたのは僕のはずだけど。"},
+   {"speaker":"jin","expression":"surprise","text":"は？　約束なんかしてたか？　お前、さっきまで譜面見ながら一人でブツブツ言ってただけだろ。"},
+   {"speaker":"felix","expression":"frown","text":"……頭の中で構成を詰めていただけだ。君と合わせるためのね。"},
+   {"speaker":"narrator","text":"フェリックスがわずかに顎を上げ、余裕を装うように腕を組む。迅はそれを面白そうに眺めてニヤリと笑った。"},
+   {"speaker":"jin","expression":"smile","text":"余裕ぶってる割に、ずいぶん必死だな。そんなに先を越されるのが嫌かよ。"},
+   {"speaker":"felix","expression":"focus","text":"順番の問題だ。せっかく温まった音を、雑な勢いで崩されたくないだけ。"},
+   {"speaker":"jin","expression":"frown","text":"おいおい、雑とは何だよ。俺だってちゃんとお前の音に合わせて叩くつもりだぞ。"},
+   {"speaker":"narrator","text":"二人の視線が同時にこちらへ向く。どちらの目も冗談半分に見えて、本気で譲る気はなさそうだ。"},
+   {"speaker":"felix","expression":"neutral","text":"……ほら、困ってるじゃないか。決めるのは君だよ。どっちと先に合わせる？"},
+   {"speaker":"jin","expression":"smile","text":"遠慮すんなよ。俺はいつでも準備できてるからな。"},
+   {"speaker":"narrator","text":"隣で小さく張り合い続ける二人に苦笑しながら、あなたは次の練習室へ向かう足を少しだけ早めた。"}
+  ]},
+  {"id":"pair_felix_noel","kind":"pair","rival":null,"title":"静かな評価","location":"practice","gate":{"read":["felix_intro","noel_intro"],"cleared":{"felix":2,"noel":2}},"pages":[
+   {"speaker":"narrator","text":"夕方の練習室。共有の再生機から、昼間のリハーサルで録られたあなたの演奏が静かに流れていた。"},
+   {"speaker":"narrator","text":"机の向こうでノエルが目を閉じて聴き入り、窓際のフェリックスが腕を組んで外を見ている。"},
+   {"speaker":"felix","expression":"neutral","text":"……ここ。次の小節、ほんの一瞬だけ息を詰める癖がある。でも、そのあとの伸びがすごく綺麗だ。"},
+   {"speaker":"narrator","text":"フェリックスが何気なく口を開いた瞬間、ノエルがゆっくりと目を開けて彼を見た。"},
+   {"speaker":"noel","expression":"surprise","text":"……フェリックス。今言ったところ、まだ流れてないよ。"},
+   {"speaker":"narrator","text":"数秒遅れて、再生機からまさにそのフレーズが響き渡る。フェリックスの肩がぴくりと止まった。"},
+   {"speaker":"felix","expression":"frown","text":"……耳がいいだけだ。一度聴いた音くらい、だいたい覚えてる。"},
+   {"speaker":"noel","expression":"smile","text":"ふふ。さっきから、僕よりずっと熱心に聴いてたもんね。"},
+   {"speaker":"felix","expression":"frown","text":"べ、別に。相手の音を把握しておくのは、奏者として当然だろ。"},
+   {"speaker":"narrator","text":"そっぽを向くフェリックスの耳が少しだけ赤い。ノエルは責めるでもなく、柔らかな声で続けた。"},
+   {"speaker":"noel","expression":"soft","text":"わかるよ。あの人の音、一度聴くと余韻まで頭に残るから。"},
+   {"speaker":"felix","expression":"neutral","text":"……まあ、それくらいじゃないと、隣で弾く意味がないしね。"},
+   {"speaker":"narrator","text":"再生が終わり、静けさが落ちる。扉の影で思わず立ち止まっていたあなたに気づき、二人は揃ってこちらを振り返った。"}
+  ]},
+  {"id":"pair_jin_ritsu","kind":"pair","rival":null,"title":"合いすぎる二人","location":"warehouse","gate":{"read":["jin_intro","ritsu_intro"],"cleared":{"jin":2,"ritsu":2}},"pages":[
+   {"speaker":"narrator","text":"赤煉瓦倉庫の片隅。練習の休憩中、迅と律が機材の前で言い合いをしていた。"},
+   {"speaker":"jin","expression":"frown","text":"だから、もう少し肩の力抜けって。お前、音まで真面目すぎて息が詰まるんだよ。"},
+   {"speaker":"ritsu","expression":"frown","text":"あんたこそ、勝手にテンポを前に押しすぎだ。合わせるのが面倒になる。"},
+   {"speaker":"jin","expression":"smile","text":"面倒とか言いながら、結局ちゃんとついて来てるくせに。"},
+   {"speaker":"ritsu","expression":"neutral","text":"……崩れたまま放っておくのが嫌なだけだ。"},
+   {"speaker":"narrator","text":"呆れたようにため息をつきながら、律がギターの弦を短く鳴らす。すると迅が即座に、同じ間合いでリズムを重ねた。"},
+   {"speaker":"narrator","text":"さっきまで口喧嘩していたのが嘘のように、二つの音は迷いなく噛み合っていく。"},
+   {"speaker":"narrator","text":"そして数小節進んだところで、迅と律は打ち合わせもなしにふっと音数を落とし、真ん中に綺麗な余白を空けた。"},
+   {"speaker":"jin","expression":"smile","text":"ほら、ここ。お前が入る場所、空けといたぞ。"},
+   {"speaker":"ritsu","expression":"focus","text":"……楽器、持ってるだろ。今なら、あんたの音が一番映える。"},
+   {"speaker":"narrator","text":"言葉では噛み合わないのに、音の上では完璧に同じ場所を見ている二人。あなたが弓を構えて音を乗せると、倉庫の空気が一気に華やいだ。"},
+   {"speaker":"jin","expression":"smile","text":"なっ、言ったろ？　この三人で鳴らすと、めちゃくちゃ気持ちいいんだよ。"},
+   {"speaker":"ritsu","expression":"soft","text":"……まあ、悪くない。あんたが入って、ようやく形になったな。"}
+  ]},
+  {"id":"pair_ritsu_elio","kind":"pair","rival":null,"title":"余白に書かれたこと","location":"backstage","gate":{"read":["ritsu_intro","elio_intro"],"cleared":{"ritsu":2,"elio":2}},"appearances":{"elio":"public"},"pages":[
+   {"speaker":"narrator","text":"舞台裏の静かな廊下。壁にもたれて革の手帳へ何かを書き込んでいたエリオのそばを、律が通りかかった。"},
+   {"speaker":"ritsu","expression":"neutral","text":"……また誰かの弱点でも控えてるのか、エリオさん。"},
+   {"speaker":"elio","expression":"smile","text":"おや、律くん。人聞きの悪いことを言いますね。ただの演奏の記録ですよ。"},
+   {"speaker":"narrator","text":"そう言って微笑むエリオの手元で、ページの端がわずかにめくれる。律の視線が、その余白に書かれた文字で止まった。"},
+   {"speaker":"ritsu","expression":"surprise","text":"……あんた、そこに書いてるの。弱点じゃないな。"},
+   {"speaker":"narrator","text":"びっしりと並んでいたのは、あなたの音がいちばん輝いた瞬間や、予想を外して驚かされた箇所のメモだった。"},
+   {"speaker":"elio","expression":"surprise","text":"……おや、ずいぶん目がいいんですね。"},
+   {"speaker":"ritsu","expression":"neutral","text":"ずっと人のアラばかり探してるのかと思ってた。案外、ちゃんと聴いてるんだな。"},
+   {"speaker":"narrator","text":"エリオは慌てる様子もなく、優雅な手つきで手帳をぱたんと閉じた。"},
+   {"speaker":"elio","expression":"smile","text":"もちろんです。弱点だけ突いて勝っても退屈でしょう？　予想を超えてくる音だからこそ、書き留めておきたくなるんです。"},
+   {"speaker":"narrator","text":"そこに楽器を片づけたあなたが戻ってくる。律は短く息を吐いて、エリオへ視線を戻した。"},
+   {"speaker":"ritsu","expression":"focus","text":"……まあ、手加減しないって意味では俺も同じだ。負ける気はないからな。"},
+   {"speaker":"elio","expression":"smile","text":"ふふ、それは頼もしい。……おかえりなさい、あなた。ちょうど、あなたの素晴らしい音の話をしていたところですよ。"}
+  ]},
+  {"id":"pair_noel_elio","kind":"pair","rival":null,"title":"読めない予定","location":"glasshouse","gate":{"read":["noel_intro","elio_intro"],"cleared":{"noel":2,"elio":2}},"appearances":{"elio":"public"},"pages":[
+   {"speaker":"narrator","text":"開演前の月光温室。ガラス越しに柔らかな光が差し込む中、ノエルが一人、椅子を二つ並べて座っていた。"},
+   {"speaker":"narrator","text":"そこへ、予定よりずっと早い時間にエリオが静かに姿を現す。"},
+   {"speaker":"elio","expression":"smile","text":"こんにちは、ノエルくん。偶然、午後の予定が空いたので少しだけ聴かせてもらいに来ました。"},
+   {"speaker":"noel","expression":"neutral","text":"……こんにちは、エリオさん。"},
+   {"speaker":"narrator","text":"ノエルは穏やかに挨拶を返してから、淡い青灰色の目でエリオの手元にある手帳をそっと見た。"},
+   {"speaker":"noel","expression":"neutral","text":"偶然じゃないよね。さっき控室で、午後の打ち合わせを全部ずらしてたの見ちゃったから。"},
+   {"speaker":"narrator","text":"普段は物静かなノエルの真っ直ぐな一言に、完璧な紳士のエリオがほんの一瞬だけ目を丸くする。"},
+   {"speaker":"elio","expression":"surprise","text":"……これは一本取られましたね。ノエルくんの目は、本当に誤魔化しが利きません。"},
+   {"speaker":"elio","expression":"smile","text":"それほどまでに、今日の音が気になってしまったということで、見逃してもらえますか？"},
+   {"speaker":"noel","expression":"smile","text":"別に、止めないよ。僕も聴きたいのは同じだから。"},
+   {"speaker":"narrator","text":"けれどノエルはそう言いながら、すぐ隣に置いた空の椅子へ自分の氷青のコートをそっと掛けた。"},
+   {"speaker":"noel","expression":"soft","text":"ただ、この席はもう決まってるんだ。……あ、来たよ。"},
+   {"speaker":"narrator","text":"温室の扉が開き、あなたが姿を見せる。エリオは可笑しそうに肩をすくめ、一つ離れた席へ優雅に腰を下ろした。"}
+  ]},
+  {"id":"pair_felix_ritsu","kind":"pair","rival":null,"title":"弦の張り方","location":"street","gate":{"read":["felix_intro","ritsu_intro"],"cleared":{"felix":2,"ritsu":2}},"pages":[
+   {"speaker":"narrator","text":"夕方の楽器通り。弦を買いに来たあなたの前で、店の外に出たフェリックスと律が足を止めていた。"},
+   {"speaker":"ritsu","expression":"neutral","text":"……フェリックス。お前、また夜更かしして弾いてたのか。指先に跡が残ってるぞ。"},
+   {"speaker":"felix","expression":"frown","text":"いきなり人の手を見るなよ。練習量で負けるつもりがないだけだ。"},
+   {"speaker":"ritsu","expression":"neutral","text":"根を詰めるのは勝手だが、疲れたまま弾くと音が硬くなる。聴く側にもすぐ分かるぞ。"},
+   {"speaker":"felix","expression":"frown","text":"……説教か？　修理屋みたいなこと言うんだな。"},
+   {"speaker":"ritsu","expression":"frown","text":"修理屋じゃない。……ただ、中途半端な調子で舞台に立たれると、こっちまで気が抜ける。"},
+   {"speaker":"narrator","text":"ぶっきらぼうな律の言葉に、フェリックスは少しだけ目を細め、やがてふっと口元を緩めた。"},
+   {"speaker":"felix","expression":"smile","text":"なるほど。僕に本調子でいてほしいってことか。"},
+   {"speaker":"ritsu","expression":"neutral","text":"……あんたの隣で鳴らす音が鈍ったら、つまらないだろ。"},
+   {"speaker":"narrator","text":"律がこちらへ視線を向ける。フェリックスもつられてあなたを見ると、少しだけバツが悪そうに視線を逸らした。"},
+   {"speaker":"felix","expression":"focus","text":"言われなくても、本番は最高の状態に持っていく。……君も、楽しみにしておけよ。"},
+   {"speaker":"ritsu","expression":"smile","text":"……それでいい。じゃあ、俺も負けないように弦を張り替えてくる。"},
+   {"speaker":"narrator","text":"言葉を交わしたのはほんの数分なのに、二人の間には不思議なほど張り詰めた信頼が流れていた。"}
+  ]},
+  {"id":"pair_felix_elio","kind":"pair","rival":null,"title":"読まれたくない癖","location":"backstage","gate":{"read":["felix_intro","elio_intro"],"cleared":{"felix":2,"elio":2}},"appearances":{"elio":"public"},"pages":[
+   {"speaker":"narrator","text":"公演前の控え室。テーブルを挟んで向かい合うフェリックスの前へ、エリオが湯気の立つカップを静かに置いた。"},
+   {"speaker":"elio","expression":"smile","text":"どうぞ、ストレートのアッサムティーです。昨夜も遅くまで練習されていたのでしょう？"},
+   {"speaker":"felix","expression":"surprise","text":"……なんでそれを知ってる。"},
+   {"speaker":"elio","expression":"smile","text":"音の出だしが、ほんの少しだけ眠たそうでしたよ。……いえ、あなたが誰かに見られていると、急にテンポが速くなる癖のほうでしょうか。"},
+   {"speaker":"narrator","text":"柔らかな敬語のまま核心を突かれ、フェリックスの眉がぴくりと動く。"},
+   {"speaker":"felix","expression":"frown","text":"……エリオさん。その手帳、僕のことも細かく書いてるのか？"},
+   {"speaker":"elio","expression":"smile","text":"まさか。あなたの場合は、わざわざ書き留めなくても顔に全部出ていますから。"},
+   {"speaker":"felix","expression":"frown","text":"なっ……！　人のこと、子どもみたいに言わないでくれ。"},
+   {"speaker":"narrator","text":"ちょうど扉が開き、あなたが控え室へ入ってくる。フェリックスは咄嗟に背筋を伸ばし、何事もなかった顔でカップを手に取った。"},
+   {"speaker":"elio","expression":"smile","text":"おや、噂をすれば。……フェリックスくん、今すごくいい顔をしていますよ。"},
+   {"speaker":"felix","expression":"frown","text":"……余計なこと言うな。"},
+   {"speaker":"narrator","text":"穏やかに微笑むエリオと、悔しそうに紅茶を啜るフェリックス。二人のやり取りに、控え室の空気がふっと和んだ。"}
+  ]},
+  {"id":"pair_jin_noel","kind":"pair","rival":null,"title":"静けさの隣で","location":"glasshouse","gate":{"read":["jin_intro","noel_intro"],"cleared":{"jin":2,"noel":2}},"pages":[
+   {"speaker":"narrator","text":"昼下がりの月光温室。チェロを弾き終えたノエルのそばで、迅が飲み物の袋を下げたままじっと立ち尽くしていた。"},
+   {"speaker":"narrator","text":"最後の響きがガラスの天井へ溶けて完全に消えたところで、迅がようやく小さく息を吐く。"},
+   {"speaker":"jin","expression":"smile","text":"……よし、消えたな。よっ、ノエル。差し入れ持ってきたぞ。"},
+   {"speaker":"noel","expression":"surprise","text":"……迅さん。今、音が消えるまで待ってくれてたんだね。"},
+   {"speaker":"jin","expression":"smile","text":"おう。お前が大事にしてる間くらい、俺だって分かるよ。途中で声かけたら台無しだろ。"},
+   {"speaker":"narrator","text":"いつも賑やかな迅の意外な気遣いに、ノエルの表情がふっと和らぐ。"},
+   {"speaker":"noel","expression":"soft","text":"ありがとう。……迅さんの音ってすごく大きいのに、こういうところは優しいんだね。"},
+   {"speaker":"jin","expression":"surprise","text":"おいおい、普段が雑みたいじゃねえか。俺だって、ちゃんと周りの音は聴いてるっての。"},
+   {"speaker":"noel","expression":"smile","text":"うん、知ってるよ。この前、あの人の音がちゃんと届くように、迅さんが後ろで支えてたの聴いたから。"},
+   {"speaker":"narrator","text":"ノエルの視線が、入り口で二人のやり取りを眺めていたあなたへ向く。迅も気づいて、照れくさそうに笑った。"},
+   {"speaker":"jin","expression":"smile","text":"へへっ、見られてたか。……ほら、お前もこっち来いよ。ちょうど三人分、買ってきたんだ。"},
+   {"speaker":"noel","expression":"soft","text":"ゆっくりしていって。今の温室、ちょうど光が綺麗だから。"}
+  ]},
+  {"id":"pair_jin_elio","kind":"pair","rival":null,"title":"手のひらの外","location":"warehouse","gate":{"read":["jin_intro","elio_intro"],"cleared":{"jin":2,"elio":2}},"appearances":{"elio":"public"},"pages":[
+   {"speaker":"narrator","text":"赤煉瓦倉庫の入り口。荷物を運び終えた迅のそばで、エリオが懐中時計を閉じながら穏やかに話しかけていた。"},
+   {"speaker":"elio","expression":"smile","text":"迅くん、後半の公演まで少し間隔が詰まっていますね。体力を温存するなら、曲順を少し入れ替えたほうが安全ですよ。"},
+   {"speaker":"jin","expression":"smile","text":"おっ、わざわざ調べてくれたのか？　エリオさんって本当にマメだよな。"},
+   {"speaker":"elio","expression":"smile","text":"せっかくの音楽祭ですから、皆さんに万全の状態で臨んでいただきたいので。"},
+   {"speaker":"narrator","text":"完璧な笑顔で答えるエリオを、迅は少し面白そうに眺めながら肩を回した。"},
+   {"speaker":"jin","expression":"neutral","text":"なあ、エリオさん。あんたって、たまには計画どおりにいかないこと、ないのか？"},
+   {"speaker":"elio","expression":"smile","text":"滅多にありませんよ。段取りさえ整えておけば、大抵のことは予想の内側に収まりますから。"},
+   {"speaker":"narrator","text":"そう言い切った直後、楽器ケースを抱えて歩いてくるあなたが目に入る。エリオの言葉が、ほんの一拍だけ止まった。"},
+   {"speaker":"elio","expression":"soft","text":"……ええ、最近までは、そう思っていたのですが。"},
+   {"speaker":"jin","expression":"smile","text":"ははっ、なるほどな。……あんたの計算を狂わせるやつ、今ちょうど来たみたいだぜ。"},
+   {"speaker":"elio","expression":"surprise","text":"おや、迅くんも意外と鋭いですね。"},
+   {"speaker":"jin","expression":"focus","text":"まあな。でも、一番面白いところを全部持っていかせる気はないから、覚悟しとけよ。"},
+   {"speaker":"narrator","text":"不敵に笑う迅と、静かに眼鏡の奥を細めるエリオ。二人の視線が同時にこちらを迎え入れた。"}
+  ]},
+  {"id":"pair_ritsu_noel","kind":"pair","rival":null,"title":"残しておきたい形","location":"cafe","gate":{"read":["ritsu_intro","noel_intro"],"cleared":{"ritsu":2,"noel":2}},"pages":[
+   {"speaker":"narrator","text":"午後の静かな喫茶店。窓際の席で、律が小さな定規とメモ帳を広げ、ノエルがその向かいで温かいカップを両手で包んでいた。"},
+   {"speaker":"noel","expression":"neutral","text":"……律くん、それ。旧駅舎の窓の枠？"},
+   {"speaker":"ritsu","expression":"surprise","text":"ああ……よく分かったな。模型のパーツ、寸法を測り直してるところだ。"},
+   {"speaker":"noel","expression":"smile","text":"前にそこで撮った白黒写真、ちょうど同じ窓が写ってたから。光の入り方が綺麗だよね。"},
+   {"speaker":"ritsu","expression":"neutral","text":"……あんたも、建物の形とか気にするんだな。"},
+   {"speaker":"noel","expression":"soft","text":"うん。街ってすぐ変わるから、忘れたくない景色は写真にして残しておきたくなるんだ。"},
+   {"speaker":"narrator","text":"律は少しだけ手を止め、ノエルの言葉に静かに頷いた。"},
+   {"speaker":"ritsu","expression":"neutral","text":"……分かる気がする。俺も、形にして手元に残しておけば、いつでも思い出せる気がしてな。"},
+   {"speaker":"narrator","text":"無理に話を盛り上げようとはしないのに、二人の間に流れる沈黙は不思議と心地よかった。"},
+   {"speaker":"narrator","text":"店のベルが鳴り、あなたが入ってくる。気づいた二人はほとんど同時に、隣の椅子を少しだけ引いた。"},
+   {"speaker":"noel","expression":"smile","text":"あ、来た。……よかったら、ここに座る？"},
+   {"speaker":"ritsu","expression":"soft","text":"……ちょうど静かでいい席だ。練習の前に、少し休んでいけよ。"}
+  ]}
+ ];
+ for(const scene of conversations){
+  const index=data.scenes.findIndex(s=>s.id===scene.id);
+  if(index<0)data.scenes.push(scene);
+  else data.scenes[index]=scene;
  }
 }
 const storyArt={"stills":["chain","jin-roof","ritsu-theater","ritsu-invite","elio-notes"],"actors":["stage-felix","stage-jin","stage-ritsu","stage-noel","stage-elio"]};
-const gameVersion="1.11.2";
+const gameVersion="1.11.3";
