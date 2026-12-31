@@ -131,8 +131,10 @@ function view(id){
  syncBed();
 }
 // Campaign state and stage selection. The original trial save is read once, never overwritten.
-const {catalog,artists,tracks,scenes,banter}=DATA;
-const story=createCampaign(catalog,scenes);
+const {catalog,artists,tracks,scenes:knownScenes,banter}=DATA;
+// Reading history may contain drafts which are no longer offered in any menu.
+const story=createCampaign(catalog,knownScenes);
+const scenes=knownScenes.filter(s=>s.kind!=='retired');
 const legacy=stored(), keyName=catalog.storageKey, prefKey='crowned.options.v2';
 let unreadable='',progress=story.initial(),freeBest={};
 function restore(){
@@ -181,7 +183,7 @@ $('#loadFile').onchange=async e=>{
  }catch{notice('有効な CROWNED の記録を選んでください')}
 };
 const route=id=>catalog.routes.find(r=>r.id===id);
-const sceneBy=id=>scenes.find(s=>s.id===id);
+const sceneBy=id=>knownScenes.find(s=>s.id===id);
 // Reading progress is separate from campaign scores, gates and choices.
 const libraryKey=keyName+'.reading.v1';
 const validPages=ids=>(Array.isArray(ids)?ids:[]).filter(id=>sceneBy(id));
@@ -194,10 +196,10 @@ function saveReading(){
 const readEither=id=>seen(id)||reading.has(id);
 const novelPath=r=>[r.introduction,...r.dailyScenes,r.invitation];
 function canReadPage(id){
- if(!sceneBy(id))return false;
+ const item=sceneBy(id);
+ if(!item||item.kind==='retired')return false;
  if(id==='prologue'||readEither(id))return true;
  if(!readEither('prologue'))return false;
- const item=sceneBy(id);
  if(item.kind==='trio')return item.gate.read.every(readEither);
  if(item.kind==='pair')return Object.keys(item.gate.cleared).every(key=>route(key).dailyScenes.slice(0,2).every(readEither));
  const r=route(item.rival);
@@ -280,7 +282,7 @@ const seen=id=>progress.readScenes.includes(id);
 const privateElioOpen=()=>route('elio').endings.some(readEither);
 const canChooseLook=id=>id!=='elio-private'||privateElioOpen();
 const playableLooks=()=>Object.keys(artists).filter(canChooseLook);
-const unlocked=id=>story.sceneAvailable(progress,id);
+const unlocked=id=>sceneBy(id)?.kind!=='retired'&&story.sceneAvailable(progress,id);
 const placeNames={belford:'星時計音楽堂',warehouse:'赤煉瓦倉庫',station:'旧駅舎ホール',glasshouse:'月光温室',velvet:'翠の歌劇場'};
 const english={felix:'FELIX',jin:'Jin Fuwa',ritsu:'Ritsu Sakaki',noel:'Noel Weiss',elio:'Elio Bernardi'};
 const bios={
@@ -849,7 +851,7 @@ function customModal(id){
   const list=scrollList();
   const heading=text=>{const el=document.createElement('h3');el.className='memoryHeading';el.textContent=text;list.appendChild(el)};
   list.appendChild(button('イベントCG　'+collected().length+' / '+prints.length+'　›','album','gold'));
-  heading('物語　'+progress.readScenes.length+' / '+scenes.length+'　　結末　'+progress.unlockedEndings.filter(seen).length+' / 10');
+  heading('物語　'+scenes.filter(s=>seen(s.id)).length+' / '+scenes.length+'　　結末　'+progress.unlockedEndings.filter(seen).length+' / 10');
   list.appendChild(button('共通序章　雨夜の即興','read','secondary','prologue'));
   for(const r of catalog.routes){
    const b=button(displayName(r.id)+'　序章「'+sceneBy(r.introduction).title+'」','read','secondary',r.introduction);

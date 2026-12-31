@@ -299,170 +299,122 @@ function installChapters(data){
  ];
  const trios=[
   {"id":"trio_felix_jin_ritsu","kind":"trio","rival":null,"members":["felix","jin","ritsu"],"title":"誰が一番あなたの音を理解しているか","location":"practice","pages":[
-   {"speaker":"narrator","text":"練習室の扉を開けようとすると、中からあなたの演奏が聞こえた。昨日の録音だ。ところが、独奏に入る直前で音がぷつりと切れた。"},
-   {"speaker":"jin","expression":"smile","text":"さあ問題です。このあと、あいつは何拍待つでしょう。"},
-   {"speaker":"felix","expression":"frown","text":"くだらない。二拍と、ほんの少し。昨日は客席の奥まで響きが返ってくるのが遅かったからね。"},
-   {"speaker":"ritsu","expression":"neutral","text":"一拍半。昨日は二階席に人が入ってた。空のときより響きは短い。"},
-   {"speaker":"jin","expression":"smile","text":"残念。正解は、俺がスティック落として拾うまで。"},
-   {"speaker":"felix","expression":"surprise","text":"……君だったのか、あの物音！"},
-   {"speaker":"ritsu","expression":"frown","text":"待て。じゃあ、あそこでこっち見て笑ったのは。"},
-   {"speaker":"jin","expression":"smile","text":"お前も落としたのかと思ったんじゃねえの？"},
-   {"speaker":"narrator","text":"扉の前で肩を震わせていると、録音が再開された。乾いた音がひとつ。そのあとに、きれいに揃った三人の息継ぎが入っている。"},
-   {"speaker":"felix","expression":"neutral","text":"……そこ、もう一度。"},
-   {"speaker":"ritsu","expression":"soft","text":"全員、あの人が弓を上げるのを待ってたんだな。"},
-   {"speaker":"jin","expression":"smile","text":"なんだよ。一番よく分かってんの、俺たちのほうじゃなくて、あいつか。"},
-   {"speaker":"narrator","text":"そっと扉を開ける。三人はまた、同じタイミングで息を吸った。"}
+   {"speaker":"narrator","text":"午後の練習室前。休憩中の廊下で、フェリックス、迅、律の三人があなたの演奏の話で静かに火花を散らしていた。"},
+   {"speaker":"felix","expression":"neutral","text":"あの人の音の良さは、勢いが出た瞬間の伸びにある。隣で弾いている僕が一番よく知ってるよ。"},
+   {"speaker":"jin","expression":"frown","text":"おいおい、決めつけるなよ。お前が前に出たがるとき、一瞬だけ息を吸う癖があるだろ？　あれに合わせられるのは俺だけだ。"},
+   {"speaker":"ritsu","expression":"neutral","text":"……二人とも、聴き方が浅いな。あの人が本当にいい音を出すのは、力みが抜けて静かになったときだ。"},
+   {"speaker":"felix","expression":"frown","text":"は？　今、僕の耳が浅いって言ったのか？"},
+   {"speaker":"jin","expression":"smile","text":"ははっ、律がそこまで言い切るの珍しいな。でもよ、結局どの瞬間も聴き逃してないのは俺たち三人一緒だろ。"},
+   {"speaker":"ritsu","expression":"frown","text":"……一緒にするな。"},
+   {"speaker":"felix","expression":"focus","text":"なら、次の合わせで証明すればいい。誰の隣が一番弾きやすいか、本人に決めてもらおうじゃないか。"},
+   {"speaker":"narrator","text":"三人の声が少し大きくなったところで、楽器ケースを提げたあなたが廊下の角から現れた。"},
+   {"speaker":"jin","expression":"surprise","text":"うわっ、本人来た！　……いや、今のは別に揉めてたわけじゃなくてな？"},
+   {"speaker":"felix","expression":"neutral","text":"……ちょうどいい。次の練習、まず僕と合わせようか。"},
+   {"speaker":"ritsu","expression":"focus","text":"……いや、先に俺だ。あんたの音、確認したいところがある。"},
+   {"speaker":"narrator","text":"口々に言い張る三人に囲まれ、あなたは思わず苦笑しながら練習室の扉を開けた。"}
   ]},
   {"id":"trio_felix_jin_noel","kind":"trio","rival":null,"members":["felix","jin","noel"],"title":"お見舞いの抜け駆け","location":"dorm_lounge","pages":[
-   {"speaker":"narrator","text":"朝、少し喉が痛いと身振りで伝えただけだったのに。寮の談話室へ下りると、テーブルの上には林檎が三つ並んでいた。"},
-   {"speaker":"jin","expression":"surprise","text":"お前ら、今日はそっとしとこうって言ったよな？"},
-   {"speaker":"felix","expression":"neutral","text":"だから果物を置いて帰るところだよ。皮を剥いたらね。"},
-   {"speaker":"noel","expression":"smile","text":"僕も。……迅さん、その鍋は？"},
-   {"speaker":"jin","expression":"neutral","text":"すりおろして煮てやろうと思ってさ。冷たいと喉にしみるだろ。"},
-   {"speaker":"felix","expression":"frown","text":"ふうん。置いて帰るには随分と時間がかかりそうだね。"},
-   {"speaker":"noel","expression":"neutral","text":"フェリックスも、うさぎの耳を作るのに、もう十分かかってるよ。"},
-   {"speaker":"narrator","text":"フェリックスの手元に、不揃いな耳がずらりと並んでいる。あなたに気づいた彼は、いちばん耳の長い一切れを背中に隠した。"},
-   {"speaker":"felix","expression":"surprise","text":"……起きてきていいのかい？"},
-   {"speaker":"jin","expression":"focus","text":"しゃべんなくていいぞ。食えそうなやつ、指さしてみろ。"},
-   {"speaker":"narrator","text":"あなたが背中の向こうを指さすと、フェリックスは耳まで赤くなった。"},
-   {"speaker":"noel","expression":"soft","text":"よかったね。いちばん可愛いの、ちゃんと見てもらえた。"},
-   {"speaker":"jin","expression":"smile","text":"で、ノエル。お前の林檎は？"},
-   {"speaker":"noel","expression":"smile","text":"明日の分。……明日も、僕が持ってくるね。"}
+   {"speaker":"narrator","text":"あなたが少し体調を崩して練習を休んだ日の午後。女子寮の玄関ロビーで、紙袋を抱えたフェリックス、迅、ノエルの三人が見事に鉢合わせた。"},
+   {"speaker":"jin","expression":"surprise","text":"……あれ？　お前ら、何でここにいるんだよ。"},
+   {"speaker":"felix","expression":"frown","text":"そっちこそ、何で女子寮の入り口に立ってるんだ。"},
+   {"speaker":"noel","expression":"surprise","text":"……あ。みんな、同じこと考えてたんだね。"},
+   {"speaker":"narrator","text":"気まずい沈黙が落ち、三人の視線が互いの手元にある差し入れへ移る。"},
+   {"speaker":"jin","expression":"smile","text":"俺はほら、食べやすいプリンな。……フェリックス、お前それ紅茶か？"},
+   {"speaker":"felix","expression":"frown","text":"喉にいい茶葉と蜂蜜だ。……べ、別に、練習を休まれると僕が困るから持ってきただけだからな。"},
+   {"speaker":"noel","expression":"smile","text":"僕は、フルーツを持ってきたよ。食欲がなくても、少しなら食べられるかなって。"},
+   {"speaker":"jin","expression":"frown","text":"くそっ、二人とも抜け駆けしようとしやがって！　俺が一番乗りだと思ってたのに。"},
+   {"speaker":"felix","expression":"frown","text":"お前だって抜け駆けだろうが。……とにかく、寮の受付に預けるなら静かにしろ。迷惑になる。"},
+   {"speaker":"noel","expression":"soft","text":"そうだね。部屋まで行けないし、メッセージだけ添えて預けて帰ろうか。"},
+   {"speaker":"narrator","text":"結局三人は、受付の机へそれぞれの差し入れを仲良く並べて置くことになった。"},
+   {"speaker":"jin","expression":"smile","text":"……まあ、早く元気になってくれりゃ、誰のが一番喜ばれてもいいけどな。"},
+   {"speaker":"felix","expression":"neutral","text":"……それだけは同意しておくよ。"}
   ]},
   {"id":"trio_felix_jin_elio","kind":"trio","rival":null,"members":["felix","jin","elio"],"title":"紳士と子どもと世話焼き","location":"backstage","appearances":{"elio":"public"},"pages":[
-   {"speaker":"narrator","text":"衣装合わせの控え室。あなたの背中で、ほどけた飾り紐が床を引きずっていた。"},
-   {"speaker":"elio","expression":"smile","text":"失礼。裾を踏んでしまいますよ。結び直しても？"},
-   {"speaker":"felix","expression":"focus","text":"待って。その結び方だと、弓を返すときに右の肩が引っ張られる。"},
-   {"speaker":"jin","expression":"neutral","text":"ちょい貸せ。こういうの、うちで散々やらされたから。"},
-   {"speaker":"narrator","text":"迅の指先で、紐があっという間に小さな花になった。鏡越しに目が合うと、彼は得意そうに片眉を上げる。"},
-   {"speaker":"elio","expression":"surprise","text":"お見事。では、私の分もお願いできますか。"},
-   {"speaker":"jin","expression":"frown","text":"自分でやれよ、紳士だろ。"},
-   {"speaker":"felix","expression":"smile","text":"僕のも。子どもには親切にするものだよ、迅。"},
-   {"speaker":"jin","expression":"surprise","text":"お前、こういうときだけ子どもになるのずるくねえか？"},
-   {"speaker":"narrator","text":"笑いながら腕を動かしてみる。肩は軽い。けれど、背中に咲いた花は自分ではよく見えなかった。"},
-   {"speaker":"felix","expression":"neutral","text":"ほら、これで見える？"},
-   {"speaker":"narrator","text":"フェリックスが手鏡を持ち上げる。エリオが少し角度を直すと、鏡の中に、あなたの背中と三人の顔がぎゅっと収まった。"},
-   {"speaker":"elio","expression":"soft","text":"……このまま写真にしておきたいですね。"},
-   {"speaker":"jin","expression":"smile","text":"おい、撮るなら早くしろ。こいつ、背伸びしてんぞ。"}
+   {"speaker":"narrator","text":"昼の控え室。テーブルを囲んだフェリックス、迅、エリオの三人の前で、フェリックスがむっと腕を組んでいた。"},
+   {"speaker":"felix","expression":"frown","text":"……さっきから何なんだ、エリオさん。あの人の譜面を勝手に運んだり、椅子を用意したり、過保護すぎるだろ。"},
+   {"speaker":"elio","expression":"smile","text":"おや、困っている方に手を貸すのは紳士として当然のことですよ。フェリックスくんこそ、少し拗ねていませんか？"},
+   {"speaker":"felix","expression":"frown","text":"拗ねてない！　子ども扱いするな！"},
+   {"speaker":"jin","expression":"smile","text":"ぷっ……いや、今の言い方は完全にガキだろ。ほら、そんなにイライラしてると喉渇くぞ。水飲め、水。"},
+   {"speaker":"felix","expression":"frown","text":"迅まで世話焼き面するな！　僕は今、真剣な話をしてるんだ！"},
+   {"speaker":"elio","expression":"smile","text":"ふふ、迅くんは本当に面倒見がいいですね。おかげで場が和みますよ。"},
+   {"speaker":"jin","expression":"surprise","text":"あれ、俺も褒められてるのか？　……って、エリオさん、そうやってサラッと話を逸らすの上手すぎだろ。"},
+   {"speaker":"elio","expression":"smile","text":"滅相もありません。ただ、お二人ともあの方のことが気になって仕方がないのは、よく分かりましたよ。"},
+   {"speaker":"narrator","text":"穏やかな微笑みのまま逃げ道を塞がれ、フェリックスが言葉を詰まらせる。ちょうどそこへあなたが戻ってきた。"},
+   {"speaker":"jin","expression":"smile","text":"おっ、おかえり！　ほら、冷たい飲み物と温かい飲み物、どっちがいい？"},
+   {"speaker":"elio","expression":"smile","text":"お疲れさまでした。よろしければ、こちらのお席へどうぞ。"},
+   {"speaker":"felix","expression":"frown","text":"……二人とも、本当に抜け目ないな。"}
   ]},
-  {"id":"trio_felix_ritsu_noel","kind":"trio","rival":null,"members":["felix","ritsu","noel"],"title":"あなたの寝顔を前に","location":"dorm_lounge","pages":[
-   {"speaker":"narrator","text":"暖炉の薪が小さく爆ぜた。ソファでうたた寝をするあなたの膝から、楽譜が一枚、絨毯へ滑り落ちる。"},
-   {"speaker":"felix","expression":"neutral","text":"……拾って。律のほうが近い。"},
-   {"speaker":"ritsu","expression":"frown","text":"お前が拾えよ。さっきから一歩も動いてないだろ。"},
-   {"speaker":"noel","expression":"neutral","text":"動けないみたいだよ。ほら、袖。"},
-   {"speaker":"narrator","text":"あなたの指が、フェリックスの袖口のレースをほんの少しつまんでいた。"},
-   {"speaker":"ritsu","expression":"neutral","text":"なるほど。で、さっきから嬉しそうなわけか。"},
-   {"speaker":"felix","expression":"frown","text":"痺れてるんだよ、腕が。……あと、声が大きい。"},
-   {"speaker":"narrator","text":"ノエルがそっと上着を掛ける。律は譜面を拾い上げると、音を立てないように一枚ずつ角を揃えた。"},
-   {"speaker":"noel","expression":"soft","text":"眠ってると、こんなに幼い顔をするんだね。"},
-   {"speaker":"ritsu","expression":"soft","text":"……いつも、俺たちの前じゃ気を張ってんのかな。"},
-   {"speaker":"felix","expression":"soft","text":"だったら、もう少しこのままでいいよ。"},
-   {"speaker":"narrator","text":"しばらくしてあなたが目を開けたとき、三人は黙って暖炉を見ていた。"},
-   {"speaker":"narrator","text":"袖をつまんでいた指はとっくに離れていた。けれど、隣の彼の腕は、まだ同じ場所にあった。"}
+  {"id":"trio_jin_ritsu_elio","kind":"trio","rival":null,"members":["jin","ritsu","elio"],"title":"恋敵との作戦会議","location":"dorm_lounge","appearances":{"elio":"public"},"pages":[
+   {"speaker":"narrator","text":"公演の合間、誰もいない談話室の隅。迅がテーブルへ身を乗り出し、律とエリオへ声を潜めた。"},
+   {"speaker":"jin","expression":"smile","text":"なあ、せっかく三人揃ったんだ。次の休みにあいつを誘うとしたら、どこが一番喜ぶか作戦会議しようぜ。"},
+   {"speaker":"ritsu","expression":"frown","text":"……は？　何でわざわざライバル同士で手の内を明かすんだよ。"},
+   {"speaker":"jin","expression":"smile","text":"いいじゃねえか、正々堂々いこうぜ！　俺はやっぱりダイナーで美味いもん食わせるのが一番だと思うんだよな。"},
+   {"speaker":"elio","expression":"smile","text":"なるほど、迅くんらしいですね。律くんは、どこか静かな場所でしょうか？"},
+   {"speaker":"ritsu","expression":"neutral","text":"……人混みは疲れるだろ。静かな喫茶店か、落ち着いて話せる場所のほうがいい。"},
+   {"speaker":"elio","expression":"smile","text":"ええ、とてもよく分かります。……甘いものと、急かされない静かな時間。お二人のおかげで、完璧な計画が立てられそうですよ。"},
+   {"speaker":"narrator","text":"エリオがにこやかに手帳へペンを走らせたのを見て、迅と律が同時に動きを止めた。"},
+   {"speaker":"jin","expression":"surprise","text":"……待てよ。俺たち、今いいように情報だけ抜かれてねえか？"},
+   {"speaker":"ritsu","expression":"frown","text":"……だから言っただろ。この人が一番タチが悪いんだ。"},
+   {"speaker":"elio","expression":"smile","text":"おや、作戦会議を提案されたのは迅くんですよ？　……さて、僕はそろそろあの方をお誘いに行ってまいりますね。"},
+   {"speaker":"jin","expression":"frown","text":"あっ、こら待てエリオさん！　抜け駆けはなしだぞ！"}
   ]},
-  {"id":"trio_felix_ritsu_elio","kind":"trio","rival":null,"members":["felix","ritsu","elio"],"title":"嘘のつけない天才","location":"cafe","appearances":{"elio":"public"},"pages":[
-   {"speaker":"narrator","text":"喫茶店の窓際で、フェリックスは砂糖を三杯、紅茶に落とした。"},
-   {"speaker":"ritsu","expression":"neutral","text":"……お前、いつも何も入れないだろ。"},
-   {"speaker":"felix","expression":"neutral","text":"今日は甘いものが欲しい気分なんだ。"},
-   {"speaker":"elio","expression":"smile","text":"そうですか。では、あの方が向かいの店で男性とお話ししている件も、ご存じない？"},
-   {"speaker":"felix","expression":"frown","text":"知らないね。青いマフラーの男のことなんて。"},
-   {"speaker":"ritsu","expression":"neutral","text":"色までよく見えてるな。"},
-   {"speaker":"narrator","text":"四杯目の砂糖に手が伸びる。律は無言で砂糖壺を引き寄せた。"},
-   {"speaker":"elio","expression":"smile","text":"ちなみにあちらは楽器店のご主人です。今朝、私もお世話になりました。"},
-   {"speaker":"felix","expression":"surprise","text":"……それを先に言えよ！"},
-   {"speaker":"ritsu","expression":"smile","text":"知らない男のこと、わざわざ説明する必要あるか？"},
-   {"speaker":"narrator","text":"店のベルが鳴った。あなたが小さな包みを差し出すと、フェリックスは中から出てきた松脂を見つめた。昨日、彼が割ってしまったのと同じものだ。"},
-   {"speaker":"felix","expression":"soft","text":"……覚えててくれたんだ。"},
-   {"speaker":"elio","expression":"soft","text":"ええ。今のひと言は、たいへん素直でしたね。"},
-   {"speaker":"narrator","text":"あなたが席に着くと、律がそっと、砂糖の入っていない自分の紅茶と彼のカップを取り替えた。"}
+  {"id":"trio_jin_noel_elio","kind":"trio","rival":null,"members":["jin","noel","elio"],"title":"天然には勝てない","location":"backstage","appearances":{"elio":"public"},"pages":[
+   {"speaker":"narrator","text":"夕方のロビー。練習を終えたあなたを、迅、ノエル、エリオの三人がそれぞれのタイミングで迎えに来た。"},
+   {"speaker":"jin","expression":"smile","text":"お疲れ！　なあ、このあと腹減ってないか？　帰りにダイナー寄っていこうぜ、俺が奢るからさ！"},
+   {"speaker":"elio","expression":"smile","text":"お疲れさまでした。もしお時間があれば、僕と少しだけ落ち着いた喫茶店でお話ししませんか？"},
+   {"speaker":"narrator","text":"真っ直ぐな迅と、スマートに誘うエリオ。二人が視線で牽制し合う横で、ノエルが小さく瞬きをしてあなたを見た。"},
+   {"speaker":"noel","expression":"soft","text":"……すごくいい演奏だったよ。少し疲れたよね。よかったら、外で夕陽を見ながら一緒に帰ろう？"},
+   {"speaker":"narrator","text":"計算も気負いもない、静かで真っ直ぐな一言。あなたの表情がふっと和らぎ、思わず頷きかけた瞬間――。"},
+   {"speaker":"jin","expression":"surprise","text":"……っ、おいノエル！　お前、それ一番ズルいだろ！"},
+   {"speaker":"elio","expression":"surprise","text":"……これは参りましたね。どんな段取りより、真っ直ぐな言葉には敵いません。"},
+   {"speaker":"noel","expression":"surprise","text":"えっ……僕、何か変なこと言ったかな？"},
+   {"speaker":"jin","expression":"frown","text":"いや、変じゃねえから困ってんだよ！　くそっ、天然には勝てねえなあ……。"},
+   {"speaker":"elio","expression":"smile","text":"ふふ、今夜はノエルくんに一本取られましたね。……よろしければ、途中まで皆さんでご一緒しましょうか。"}
   ]},
-  {"id":"trio_felix_noel_elio","kind":"trio","rival":null,"members":["felix","noel","elio"],"title":"紅茶に隠した独占欲","location":"cafe","appearances":{"elio":"public"},"pages":[
-   {"speaker":"narrator","text":"いつもの喫茶店。あなたが席を外している間に、空のカップの前へ三つの小皿が集まった。"},
-   {"speaker":"felix","expression":"neutral","text":"レモンは下げていいよ。あの人、ここの紅茶は最初の一口だけ何も入れずに飲むから。"},
-   {"speaker":"noel","expression":"neutral","text":"でも、二口目からは蜂蜜を入れるよ。僕と来るときは。"},
-   {"speaker":"elio","expression":"smile","text":"おや。私とご一緒のときは、いつもミルクですが。"},
-   {"speaker":"narrator","text":"三人はそれぞれの小皿を見下ろした。"},
-   {"speaker":"felix","expression":"frown","text":"……君たち、いつから二人でここに来てるの？"},
-   {"speaker":"noel","expression":"smile","text":"フェリックス。今、僕も同じことを聞こうと思った。"},
-   {"speaker":"elio","expression":"neutral","text":"これは困りました。答え次第では、お茶が冷めそうですね。"},
-   {"speaker":"narrator","text":"戻ってきたあなたは、三つの小皿の前で首を傾げた。それから、レモンをフェリックスへ、蜂蜜をノエルへ、ミルクをエリオへ返していく。"},
-   {"speaker":"noel","expression":"surprise","text":"……あ。これ、僕の好きな飲み方だ。"},
-   {"speaker":"felix","expression":"surprise","text":"じゃあ、いつも僕と同じものを頼んでたのは……。"},
-   {"speaker":"elio","expression":"soft","text":"一緒に、同じ味を楽しんでくださっていたんですね。"},
-   {"speaker":"narrator","text":"あなたは今日はじめて、自分のために小さな壺をひとつ頼んだ。"},
-   {"speaker":"narrator","text":"翌朝、この店の杏のジャムは、開店からわずか十分で三瓶売れた。"}
+  {"id":"trio_jin_ritsu_elio_afternoon","kind":"trio","rival":null,"members":["jin","ritsu","elio"],"title":"予定どおりにいかない午後","location":"station","appearances":{"elio":"public"},"pages":[
+   {"speaker":"narrator","text":"午後の旧駅舎の劇場ロビー。機材の入れ替えでリハーサルが少し遅れると聞き、エリオが手際よく手帳へ予定を書き直していた。"},
+   {"speaker":"elio","expression":"smile","text":"三十分ほど後ろにずれるようですね。律くん、迅くん、次の段取りを組み直しておきましたよ。"},
+   {"speaker":"jin","expression":"smile","text":"うわ、仕事早いなあ。まあ、俺は予定が狂ってもその場のノリで合わせるから平気だぜ。"},
+   {"speaker":"ritsu","expression":"frown","text":"ノリで合わせるな。……でも、準備に余裕ができるなら悪くない。"},
+   {"speaker":"elio","expression":"smile","text":"さすがのお二人ですね。慌てない姿勢、見習いたいですよ。"},
+   {"speaker":"narrator","text":"そこへ、小走りで駆け込んできたあなたが息を弾ませながら時計を見上げる。"},
+   {"speaker":"elio","expression":"smile","text":"大丈夫ですよ、遅れていません。むしろ、ちょうどいいタイミングです。"},
+   {"speaker":"jin","expression":"smile","text":"そうそう、機材待ちでヒマしてたところなんだよ。そんなに急がなくていいって。"},
+   {"speaker":"ritsu","expression":"neutral","text":"……息が乱れたまま弾くと音がブレる。座って少し落ち着け。"},
+   {"speaker":"narrator","text":"律がそっと空いたベンチを指し、エリオが穏やかに微笑む。三人の落ち着いた空気に、あなたの肩の力がふっと抜けた。"}
   ]},
-  {"id":"trio_jin_ritsu_noel","kind":"trio","rival":null,"members":["jin","ritsu","noel"],"title":"不器用な優しさの三重奏","location":"warehouse","pages":[
-   {"speaker":"narrator","text":"赤煉瓦倉庫のリハーサルが終わっても、あなたは失敗した四小節を繰り返していた。弓を持つ指が、もう思うように曲がらない。"},
-   {"speaker":"jin","expression":"neutral","text":"あー、腹減った！　俺もう限界。休憩！"},
-   {"speaker":"ritsu","expression":"neutral","text":"普通に考えて、さっきパンを三つ食べた人間の台詞じゃないな。"},
-   {"speaker":"jin","expression":"frown","text":"……そこは乗れよ、律。"},
-   {"speaker":"noel","expression":"neutral","text":"じゃあ、僕が休みたい。椅子、少し借りてもいい？"},
-   {"speaker":"narrator","text":"ノエルがあなたの譜面台の前に腰を下ろす。律はその隙に、難所の手前へ鉛筆で小さな印をつけた。"},
-   {"speaker":"ritsu","expression":"focus","text":"ここ、俺が一音伸ばす。その間に弓を戻せるだろ。"},
-   {"speaker":"jin","expression":"smile","text":"なら俺も、次の頭に軽く一発入れとくか。目ぇ閉じてても分かるように。"},
-   {"speaker":"noel","expression":"soft","text":"僕は下で同じ旋律を弾くよ。途中からでも、好きなところで戻っておいで。"},
-   {"speaker":"narrator","text":"あなたが譜面に三人の名前を書き込むと、迅が覗き込んで笑った。"},
-   {"speaker":"jin","expression":"smile","text":"お、俺のとこだけ字がでかい。やっぱ頼りになるか？"},
-   {"speaker":"ritsu","expression":"neutral","text":"音量注意って書いてあるぞ。"},
-   {"speaker":"narrator","text":"今度はあなたも、声を立てて笑った。指先から、ようやく余計な力が抜けていった。"}
-  ]},
-  {"id":"trio_jin_ritsu_elio","kind":"trio","rival":null,"members":["jin","ritsu","elio"],"title":"恋敵との作戦会議","location":"backstage","appearances":{"elio":"public"},"pages":[
-   {"speaker":"narrator","text":"終演後の廊下。あなたが忘れ物を取りに戻ると、半開きの扉から、妙に深刻な声が聞こえた。"},
-   {"speaker":"jin","expression":"focus","text":"いいか。明日の夜、あいつを一人で帰すわけにはいかねえ。"},
-   {"speaker":"ritsu","expression":"neutral","text":"最終の路面電車、雪で運休だってな。"},
-   {"speaker":"elio","expression":"neutral","text":"そこで、どなたがお送りするか。公平に決めておきましょう。"},
-   {"speaker":"jin","expression":"smile","text":"じゃ、じゃんけんで。"},
-   {"speaker":"ritsu","expression":"frown","text":"待て。あんた、さっきから俺たちの手元ばかり見てるだろ。"},
-   {"speaker":"elio","expression":"smile","text":"お二人とも、最初に何を出すか分かりやすいので、つい。"},
-   {"speaker":"jin","expression":"frown","text":"よし。こいつだけ後ろ向かせようぜ。"},
-   {"speaker":"ritsu","expression":"neutral","text":"……そもそも、一人に決める必要あるか？"},
-   {"speaker":"narrator","text":"沈黙のあと、三人がいっせいに扉を振り返った。あなたが手にしていたのは、寮までの帰り道にある夜市の案内図だった。"},
-   {"speaker":"elio","expression":"soft","text":"なるほど。四人で寄り道というのも、悪くありませんね。"},
-   {"speaker":"jin","expression":"smile","text":"俺、串焼き！　お前は何食いたい？"},
-   {"speaker":"ritsu","expression":"soft","text":"……足元、滑るから。歩くときは俺の側にいろよ。"},
-   {"speaker":"narrator","text":"翌晩、横一列では通れないほど狭い夜市の入口で、第二回の作戦会議が始まった。"}
-  ]},
-  {"id":"trio_jin_noel_elio","kind":"trio","rival":null,"members":["jin","noel","elio"],"title":"天然には勝てない","location":"glasshouse","appearances":{"elio":"public"},"pages":[
-   {"speaker":"narrator","text":"月光温室の窓が白く曇っている。あなたが指先で小さな猫を描くと、隣に迅が大きな犬を描き足した。"},
-   {"speaker":"jin","expression":"smile","text":"で、こいつが俺。ちゃんと番してやるからな。"},
-   {"speaker":"elio","expression":"smile","text":"では私は、この家にしましょう。雨の日も雪の日も、安心して帰れる場所です。"},
-   {"speaker":"jin","expression":"surprise","text":"家はずりいだろ！　大きさ考えろよ、俺の犬、庭にも入れねえぞ。"},
-   {"speaker":"noel","expression":"neutral","text":"……ねえ。あの猫、ひとりなの？"},
-   {"speaker":"narrator","text":"あなたが頷くと、ノエルは白い窓に指を伸ばした。小さな猫のすぐ隣に、もう一匹。二匹の尻尾が、先のほうでそっと重なる。"},
-   {"speaker":"noel","expression":"soft","text":"これで、夜も寒くないね。"},
-   {"speaker":"jin","expression":"neutral","text":"……なあ、エリオさん。俺たち、今すごく遠くにいないか？"},
-   {"speaker":"elio","expression":"neutral","text":"ええ。私に至っては、動くことすらできません。"},
-   {"speaker":"narrator","text":"あなたが笑って二匹の猫の上に屋根を描き、犬の首には温かなマフラーを巻いた。"},
-   {"speaker":"noel","expression":"smile","text":"あ、迅さんも家に入れたね。"},
-   {"speaker":"jin","expression":"frown","text":"お前、ほんとに何も考えてねえの？"},
-   {"speaker":"noel","expression":"smile","text":"ううん。尻尾、どっちから繋ごうか、すごく考えたよ。"}
-  ]},
-  {"id":"trio_ritsu_noel_elio","kind":"trio","rival":null,"members":["ritsu","noel","elio"],"title":"静かなる牽制","location":"cafe","appearances":{"elio":"public"},"pages":[
-   {"speaker":"narrator","text":"喫茶店の丸テーブルに、椅子が四脚。あなたが注文を済ませて戻るまでの、ほんの二分間のことだった。"},
-   {"speaker":"elio","expression":"smile","text":"窓際は少し冷えますね。あの方には、こちらの席を。"},
-   {"speaker":"ritsu","expression":"neutral","text":"そこ、西日が目に入る。楽譜を見るならこっちだ。"},
-   {"speaker":"noel","expression":"neutral","text":"でも、そこだと入口が見えないよ。あの人、扉が開くたびに振り返るから。"},
-   {"speaker":"narrator","text":"エリオがカップを一つずらす。律が譜面を一冊移す。ノエルが椅子をわずかに引く。"},
-   {"speaker":"ritsu","expression":"frown","text":"……一周したぞ。"},
-   {"speaker":"elio","expression":"smile","text":"奇遇ですね。どの案でも、提案した本人が隣に座ることになっている。"},
-   {"speaker":"noel","expression":"smile","text":"エリオさんの案だと、反対側の隣が壁だね。"},
-   {"speaker":"elio","expression":"surprise","text":"……そこまでお気づきでしたか。"},
-   {"speaker":"narrator","text":"戻ってきたあなたは、空いた席には座らなかった。店主に断って、丸テーブルにもう一つ、小さな机を継ぎ足す。"},
-   {"speaker":"narrator","text":"四人並んで広げられるほど長い、書き込みだらけの総譜が鞄から出てきた。"},
-   {"speaker":"ritsu","expression":"soft","text":"……そういうことか。端、押さえるよ。"},
-   {"speaker":"noel","expression":"soft","text":"僕、譜面をめくるね。"},
-   {"speaker":"elio","expression":"smile","text":"では、私は鉛筆を。……ところで皆さん、今度はどの順で並びましょうか。"}
+  {"id":"trio_felix_ritsu_noel_morning","kind":"trio","rival":null,"members":["felix","ritsu","noel"],"title":"朝の弦楽器","location":"practice","pages":[
+   {"speaker":"narrator","text":"朝の練習室の前。まだ人通りの少ない廊下で、フェリックス、律、ノエルの三人が鉢合わせた。"},
+   {"speaker":"felix","expression":"surprise","text":"……なんだ、二人とももう来てたのか。一番乗りだと思ったのに。"},
+   {"speaker":"ritsu","expression":"neutral","text":"俺が来たときには、もうノエルが窓を開けてたぞ。"},
+   {"speaker":"noel","expression":"smile","text":"朝の空気、澄んでて気持ちいいから。……でも、二人も早いね。"},
+   {"speaker":"felix","expression":"frown","text":"……弦の調子を確かめるには、静かな時間のほうがいいだけだ。"},
+   {"speaker":"ritsu","expression":"neutral","text":"それは同感だ。昼になると音が混ざって落ち着かないからな。"},
+   {"speaker":"narrator","text":"ぶっきらぼうな律と、強がりなフェリックス、穏やかなノエル。同じ弦を扱う三人ならではの静かな空気が流れる。"},
+   {"speaker":"noel","expression":"soft","text":"……あ。階段のほうから、足音が聞こえるよ。"},
+   {"speaker":"narrator","text":"ノエルの言葉どおり、廊下の角からあなたが姿を見せる。三人の表情が、それぞれの形でふっと緩んだ。"},
+   {"speaker":"felix","expression":"neutral","text":"おはよう。……ずいぶん早いね、君も。"},
+   {"speaker":"ritsu","expression":"smile","text":"あんたも朝派か。練習室、ちょうど空いてるぞ。"},
+   {"speaker":"noel","expression":"smile","text":"おはよう。……今なら、みんなの音が綺麗に響くよ。"}
   ]}
  ];
- for(const scene of trios){
+ // Keep the old read keys and unlock checks for save validation only.
+ // Morning and Afternoon are distinct stories even when their casts repeat.
+ const retired=[
+  'trio_felix_ritsu_noel',
+  'trio_felix_ritsu_elio',
+  'trio_felix_noel_elio',
+  'trio_jin_ritsu_noel',
+  'trio_ritsu_noel_elio'
+ ].map(id=>({id,kind:'retired',members:id.slice(5).split('_'),pages:[]}));
+ for(const scene of [...trios,...retired]){
   scene.gate={read:scene.members.map(id=>data.catalog.routes.find(r=>r.id===id).dailyScenes[2])};
  }
- for(const scene of [...conversations,...trios]){
+ for(const scene of [...conversations,...trios,...retired]){
   const index=data.scenes.findIndex(s=>s.id===scene.id);
   if(index<0)data.scenes.push(scene);
   else data.scenes[index]=scene;
  }
 }
 const storyArt={"stills":["chain","jin-roof","ritsu-theater","ritsu-invite","elio-notes"],"actors":["stage-felix","stage-jin","stage-ritsu","stage-noel","stage-elio"]};
-const gameVersion="1.12.2";
+const gameVersion="1.12.3";
